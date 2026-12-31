@@ -1,10 +1,8 @@
 # Üçüncü taraf lisansları
 
-Sunucuk MIT lisanslıdır. Programın içinde başkalarının yazdığı 253 Rust paketi, beş yazı tipi dosyası ve servisleri gösteren logolar vardır. Bu dosya onların lisanslarını ve telif satırlarını taşır; **program dağıtılırken onunla birlikte verilmelidir**.
+Sunucuk MIT lisanslıdır ve başkalarının emeğinden de yararlanır: 253 Rust paketi, birkaç yazı tipi ve servislerin logoları. Bu dosyada onların lisansları ve telif satırları yer alır (Sunucuk 1.0.0, Windows x64).
 
-Liste `Cargo.lock` içindeki sürümlerden üretilir (Sunucuk 1.0.0, Windows x64). Hukuki görüş değildir.
-
-## 1. Sonuç
+## 1. Özet
 
 | Lisans | Paket |
 |---|---|
@@ -19,45 +17,34 @@ Liste `Cargo.lock` içindeki sürümlerden üretilir (Sunucuk 1.0.0, Windows x64
 | Ubuntu Font Licence 1.0 | 1 |
 | CDLA Permissive 2.0 | 1 |
 
-Bir paket birden çok lisans taşıyorsa her satırda sayılır. Paket seçenek sunuyorsa (örneğin "MIT OR Apache-2.0") Apache-2.0 seçildi. Hepsi serbest (permissive) lisanslardır.
+Birden çok lisans taşıyan paket her satırda sayılır. Lisans seçeneği sunan paketler, 5. bölümdeki "Uygulanan" sütununda yazan lisansla kullanılır. Rust standart kütüphanesi de programın içindedir (MIT ya da Apache-2.0, © The Rust Project Contributors).
 
-- **GPL, LGPL, AGPL ya da MPL uygulanan paket yok.** `self_cell` "Apache-2.0 OR GPL-2.0-only" der; Apache-2.0 seçildiği için GPL uygulanmaz.
-- **Metnin programla verilmesi gerekir.** MIT, ISC, BSD, Apache-2.0, Unicode, CDLA ve yazı tipi lisansları bunu ister (Boost ve zlib yalnızca kaynak kodda). Bu dosya bu yüzden zip'in ve kurulum dosyasının içindedir.
-- **Derlemede kullanılıp programa girmeyenler** (`resvg`, `image`, `winresource`, makro paketleri) listede yoktur.
-- **Rust standart kütüphanesi** de programın içindedir (MIT ya da Apache-2.0, © The Rust Project Contributors). Kendi bileşenlerinin tam listesi Rust ile gelen `COPYRIGHT-library.html` dosyasındadır.
+## 2. Yazı tipleri
 
-## 2. Programa gömülü yazı tipleri
-
-egui bunları kendisiyle getirir. Pencere yazıları önce Windows'un Segoe UI ve Consolas tipleriyle çizilir; onlar `C:\Windows\Fonts` klasöründen okunur, dağıtılmaz. Segoe Fluent Icons için de aynısı geçerlidir.
-
-| Yazı tipi | Lisans | Not |
-|---|---|---|
-| Hack Regular | MIT ve Bitstream Vera | "Bitstream" ve "Vera" adları değiştirilmiş sürümde kullanılamaz; değiştirilmedi |
-| Ubuntu Light | Ubuntu Font Licence 1.0 | Metni programla verilmeli |
-| Noto Emoji | SIL Open Font License 1.1 | Metni programla verilmeli, tek başına satılamaz |
-| emoji-icon-font, egui-icons | MIT, © 2014 John Slegers | İçinde Android, Apple, Windows ve GitHub işaretleri var; Sunucuk bunları göstermiyor |
+| Yazı tipi | Lisans |
+|---|---|
+| Hack Regular | MIT ve Bitstream Vera |
+| Ubuntu Light | Ubuntu Font Licence 1.0 |
+| Noto Emoji | SIL Open Font License 1.1 |
+| emoji-icon-font, egui-icons | MIT, © 2014 John Slegers |
 
 ## 3. Logolar ve adlar
 
-`src/assets/logos` içindeki 22 logo yalnızca hangi servisin gösterildiğini belirtir. İki ayrı hak vardır: **çizimin telifi** (dosyanın alındığı yerin lisansı) ve **marka hakkı** (logonun sahibinin). Çizimin MIT ya da CC0 olması marka izni vermez.
+Logolar yalnızca hangi servisin gösterildiğini belirtir. Adlar ve logolar sahiplerinin markalarıdır; Sunucuk'un onlarla bağlantısı yoktur ve onlar tarafından desteklenmez. Sunucuk'un MIT lisansı bu logoları kapsamaz.
 
-Çizimlerin kaynağı `src/assets/logos/README.md` dosyasından alındı:
-
+- PHP logosu: Colin Viebrock, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- Git logosu: Jason Long, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 - [Devicon](https://github.com/devicons/devicon), MIT, Copyright (c) 2015 konpa: apache, cloudflared, composer, git, laravel, mariadb, mongodb, mysql, nodejs, php, postgresql, python, redis
 - [Mailpit](https://github.com/axllent/mailpit), MIT, © Ralph Slooten: mailpit
 - [Simple Icons](https://github.com/simple-icons/simple-icons), CC0: adminer, nginx, ngrok
 - [gilbarbara/logos](https://github.com/gilbarbara/logos), CC0: meilisearch, memcached
 - Sunucuk için çizildi: react, wordpress, vscode
 
-Devicon ve Mailpit için gereken MIT metni 6. bölümdeki MIT metinleriyle aynıdır.
-
-PHP logosu Colin Viebrock'un çizimidir (CC BY-SA 4.0). Git logosu Jason Long'un çizimidir (CC BY 3.0).
-
-Adlar ve logolar sahiplerinin markalarıdır; Sunucuk'un onlarla bağlantısı yoktur ve onlar tarafından desteklenmez. Sunucuk'un MIT lisansı bu logoları kapsamaz. Bir logonun sahibiyseniz ve kullanımına itirazınız varsa [bildirin](https://github.com/onur-cc/Sunucuk/issues/new), değiştirelim.
+MIT lisansının metni 6. bölümdedir. Bir logonun sahibiyseniz ve bir isteğiniz varsa [bize yazın](https://github.com/onur-cc/Sunucuk/issues/new).
 
 ## 4. Sunucuk'un indirdiği programlar
 
-Bunlar Sunucuk'un içinde **yoktur ve onunla dağıtılmaz**. Kullanıcı isteyince doğrudan kendi yayıncısından iner ve kendi lisansına tabidir. Lisans sütunu programdaki `src/core/facts.rs` dosyasındandır, işaretli (*) satırlar genel bilgidir.
+Bunlar Sunucuk ile birlikte gelmez. Siz isteyince kendi yayıncısından iner ve kendi lisansına tabidir.
 
 | Program | Nereden | Lisans |
 |---|---|---|
@@ -67,7 +54,7 @@ Bunlar Sunucuk'un içinde **yoktur ve onunla dağıtılmaz**. Kullanıcı isteyi
 | MySQL | cdn.mysql.com | GPL-2.0 |
 | MariaDB | downloads.mariadb.org | GPL-2.0 |
 | PostgreSQL | get.enterprisedb.com | PostgreSQL License |
-| MongoDB | mongodb.org | SSPL-1.0 (açık kaynak sayılmaz) |
+| MongoDB | mongodb.org | SSPL-1.0 |
 | Redis | github.com/redis-windows | 8.0 ve sonrası RSALv2 / SSPLv1 / AGPLv3, 7.4 RSALv2 / SSPLv1, öncesi BSD-3-Clause |
 | Mailpit, Meilisearch, Node.js, Composer | GitHub, nodejs.org, getcomposer.org | MIT |
 | Python | nuget.org | PSF-2.0 |
@@ -75,12 +62,11 @@ Bunlar Sunucuk'un içinde **yoktur ve onunla dağıtılmaz**. Kullanıcı isteyi
 | Adminer | GitHub | Apache-2.0 / GPL-2.0 |
 | cloudflared | GitHub | Apache-2.0 |
 | ngrok | equinox.io | Kapalı kaynak |
-| Xdebug * | xdebug.org | Xdebug License |
-| phpredis * | downloads.php.net | PHP License |
-| Kök sertifikalar (cacert.pem) * | curl.se | MPL-2.0 (Mozilla verisi) |
+| Xdebug | xdebug.org | Xdebug License |
+| phpredis | downloads.php.net | PHP License |
+| Kök sertifikalar (cacert.pem) | curl.se | MPL-2.0 |
 
-Memcached yalnızca kullanıcının verdiği zip'ten kurulur (BSD-3-Clause). Yeni projeler (Laravel, WordPress, Symfony…) Composer, npm ya da wordpress.org üzerinden iner ve kendi lisanslarını taşır.
-
+Memcached sizin verdiğiniz zip'ten kurulur (BSD-3-Clause). Laravel, WordPress ve Symfony gibi yeni projeler de kendi lisanslarını taşır.
 
 ## 5. Programın içindeki Rust paketleri
 
@@ -342,11 +328,11 @@ Memcached yalnızca kullanıcının verdiği zip'ten kurulur (BSD-3-Clause). Yen
 
 ## 6. Lisans metinleri
 
-Her metin bir kez yazıldı; üstünde hangi paketler için geçerli olduğu ve paketin belirttiği telif satırları var.
+Her metnin üstünde hangi paketler için geçerli olduğu yazar.
 
 ### Apache License 2.0
 
-Yukarıdaki listede "Uygulanan" sütununda Apache-2.0 yazan 209 paket. Bu paketlerin hiçbirinin kök klasöründe NOTICE dosyası yok.
+Yukarıdaki listede "Uygulanan" sütununda Apache-2.0 yazan 209 paket.
 
 ```text
 Apache License
@@ -2026,7 +2012,7 @@ the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 ```
 
-### Boost Software License 1.0: error-code 3.4.0, clipboard-win 5.5.0 (kendi dosyası yok)
+### Boost Software License 1.0: error-code 3.4.0, clipboard-win 5.5.0
 
 ```text
 Boost Software License - Version 1.0 - August 17th, 2003
