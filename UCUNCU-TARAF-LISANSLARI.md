@@ -2,14 +2,7 @@
 
 Sunucuk MIT lisanslıdır. Programın içinde başkalarının yazdığı 253 Rust paketi, beş yazı tipi dosyası ve servisleri gösteren logolar vardır. Bu dosya onların lisanslarını ve telif satırlarını taşır; **program dağıtılırken onunla birlikte verilmelidir**.
 
-Bu dosyayı `lisanslar.mjs`, `Cargo.lock` içindeki sürümlerden üretir (Sunucuk 1.0.0, Windows x64). Bağımlılıklar değişince yeniden üretin:
-
-```
-node lisanslar.mjs <proje klasörü>                                      yalnızca denetler
-node lisanslar.mjs <proje klasörü> --write UCUNCU-TARAF-LISANSLARI.md   dosyayı yeniden yazar
-```
-
-1–4. bölümler elle yazıldı (`lisans-giris.md`) ve hukuki görüş değildir.
+Liste `Cargo.lock` içindeki sürümlerden üretilir (Sunucuk 1.0.0, Windows x64). Hukuki görüş değildir.
 
 ## 1. Sonuç
 
@@ -29,7 +22,7 @@ node lisanslar.mjs <proje klasörü> --write UCUNCU-TARAF-LISANSLARI.md   dosyay
 Bir paket birden çok lisans taşıyorsa her satırda sayılır. Paket seçenek sunuyorsa (örneğin "MIT OR Apache-2.0") Apache-2.0 seçildi. Hepsi serbest (permissive) lisanslardır.
 
 - **GPL, LGPL, AGPL ya da MPL uygulanan paket yok.** `self_cell` "Apache-2.0 OR GPL-2.0-only" der; Apache-2.0 seçildiği için GPL uygulanmaz.
-- **Metnin programla verilmesi gerekir.** MIT, ISC, BSD, Apache-2.0, Unicode, CDLA ve yazı tipi lisansları bunu ister (Boost ve zlib yalnızca kaynak kodda). Bugün `scripts/package.ps1` zip'e yalnızca `README.md` ve `LICENSE` koyuyor; bu dosya da eklenmeli.
+- **Metnin programla verilmesi gerekir.** MIT, ISC, BSD, Apache-2.0, Unicode, CDLA ve yazı tipi lisansları bunu ister (Boost ve zlib yalnızca kaynak kodda). Bu dosya bu yüzden zip'in ve kurulum dosyasının içindedir.
 - **Derlemede kullanılıp programa girmeyenler** (`resvg`, `image`, `winresource`, makro paketleri) listede yoktur.
 - **Rust standart kütüphanesi** de programın içindedir (MIT ya da Apache-2.0, © The Rust Project Contributors). Kendi bileşenlerinin tam listesi Rust ile gelen `COPYRIGHT-library.html` dosyasındadır.
 
@@ -58,26 +51,9 @@ egui bunları kendisiyle getirir. Pencere yazıları önce Windows'un Segoe UI v
 
 Devicon ve Mailpit için gereken MIT metni 6. bölümdeki MIT metinleriyle aynıdır.
 
-**Bu bilgisayarda internet kullanılmadan hazırlandı.** Aşağıdaki "bilinen" sütunu genel bilgidir; sahiplerin güncel kural sayfaları açılıp doğrulanmadı.
+PHP logosu Colin Viebrock'un çizimidir (CC BY-SA 4.0). Git logosu Jason Long'un çizimidir (CC BY 3.0).
 
-| Logo | Sahibi | Bilinen | Karar |
-|---|---|---|---|
-| php | Colin Viebrock (çizim), The PHP Group | Logo **CC BY-SA 4.0** olarak yayımlanır: ad belirtmek gerekir | **Atıf ekleyin**, sayfayı doğrulayın |
-| git | Jason Long (çizim), Software Freedom Conservancy (marka) | Logo **CC BY 3.0** olarak yayımlanır: ad belirtmek gerekir | **Atıf ekleyin**, sayfayı doğrulayın |
-| vscode | Microsoft | Ürün simgeleri marka kurallarına bağlıdır; elle benzerini çizmek izin sayılmaz | **Karar gerekli:** izin sayfasına bakın ya da genel bir düzenleyici simgesi kullanın |
-| mysql | Oracle | Logo kullanımı için kuralları sıkıdır, adı düz yazı kullanmak daha rahattır | **Karar gerekli** |
-| mongodb, redis | MongoDB Inc., Redis Ltd. | Marka kuralları logoyu sınırlar | **Karar gerekli** |
-| wordpress | WordPress Foundation | Adın ve logonun ürünü göstermek için kullanımına genelde izin verir | Elle çizimi asıl dosyayla değiştirin |
-| react | README'de Meta Platforms, Inc. | Projenin bir vakfa geçtiği duyurulmuştu; sahibi değişmiş olabilir | Sahibini doğrulayın, asıl dosyayla değiştirin |
-| laravel | Laravel Holdings Inc. | README'de "bağlantılı değildir" notu var | Notu programda ve sitede tutun |
-| apache, nginx, nodejs, python, postgresql, mariadb, composer | Apache Software Foundation, F5, OpenJS Foundation, Python Software Foundation, PostgreSQL Community Association, MariaDB, Composer | Ürünü göstermek için kullanım yaygındır, kural sayfaları vardır | Kısa bir kontrol yeter |
-| cloudflared, ngrok, meilisearch, memcached, adminer, mailpit | Cloudflare, ngrok, Meilisearch, Memcached projesi, Jakub Vrána, Ralph Slooten | Belirli bir engel bilinmiyor | Kısa bir kontrol yeter |
-
-Genel yol: logoyu değiştirmeden, küçük ve yalnızca servisin yanında kullanmak; kendi logonuzdan daha öne çıkarmamak; bağlantı ya da destek izlenimi vermemek. Sahibi itiraz ederse o logoyu harfli bir simgeyle değiştirmek tek dosyalık iştir.
-
-Tanıtım sayfası bu logoları ayrıca kullanmaz; yalnızca programın ekran görüntülerinde görünürler.
-
-Sunucuk'un kendi maskotu ve yazı logosu `Sunucuk-Logo-Pack` paketindendir. Paketin notu çizimin nasıl üretildiğini tam söylemiyor; "Sunucuk" adı ve maskot için marka araştırması (TÜRKPATENT) yol haritasında bekliyor.
+Adlar ve logolar sahiplerinin markalarıdır; Sunucuk'un onlarla bağlantısı yoktur ve onlar tarafından desteklenmez. Sunucuk'un MIT lisansı bu logoları kapsamaz. Bir logonun sahibiyseniz ve kullanımına itirazınız varsa [bildirin](https://github.com/onur-cc/Sunucuk/issues/new), değiştirelim.
 
 ## 4. Sunucuk'un indirdiği programlar
 
@@ -105,7 +81,6 @@ Bunlar Sunucuk'un içinde **yoktur ve onunla dağıtılmaz**. Kullanıcı isteyi
 
 Memcached yalnızca kullanıcının verdiği zip'ten kurulur (BSD-3-Clause). Yeni projeler (Laravel, WordPress, Symfony…) Composer, npm ya da wordpress.org üzerinden iner ve kendi lisanslarını taşır.
 
-Bir programı ileride zip'e ya da kurulum dosyasına **koyarsanız** durum değişir: MySQL, MariaDB, Git ve HeidiSQL için GPL'in kaynak kod koşulu, MongoDB ve Redis için kendi koşulları başlar.
 
 ## 5. Programın içindeki Rust paketleri
 

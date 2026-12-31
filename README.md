@@ -170,7 +170,7 @@ cargo test
 powershell -File scripts/package.ps1
 ```
 
-Kurulum dosyası ve zip `dist/` içine yazılır. Yeni sürüm yayınlamak için: [YAYIN-ADIMLARI.md](YAYIN-ADIMLARI.md).
+Kurulum dosyası ve zip `dist/` içine yazılır.
 
 ## Lisans
 

@@ -1,4 +1,4 @@
-# Public settings of a release; nothing secret belongs here. See YAYIN-ADIMLARI.md.
+# Public settings of a release; nothing secret belongs here.
 # While Feed or Key is empty, the built programs have no self-update at all.
 @{
     # Fixed https address every installed Sunucuk asks for a newer version.

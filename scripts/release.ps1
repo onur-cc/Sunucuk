@@ -1,5 +1,5 @@
 # Writes and signs dist/sunucuk.json, the file installed copies look at, for the package scripts/package.ps1 made. Uploads nothing.
-# scripts/release.ps1 -PrivateKey E:\sunucuk.key -NotesTr notlar\1.1.0.tr.md -NotesEn notlar\1.1.0.en.md [-Minimum 1.0.0]
+# scripts/release.ps1 -PrivateKey E:\sunucuk.key -NotesTr ozel\notlar\1.1.0.tr.md -NotesEn ozel\notlar\1.1.0.en.md [-Minimum 1.0.0]
 param(
     [Parameter(Mandatory)][string]$PrivateKey,
     [Parameter(Mandatory)][string]$NotesTr,

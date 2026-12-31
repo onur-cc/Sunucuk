@@ -346,7 +346,7 @@ fn secret(question: &str) -> Result<String> {
     r
 }
 
-/// For whoever publishes Sunucuk; not in the help. See YAYIN-ADIMLARI.md.
+/// For whoever publishes Sunucuk; not in the help. See scripts/release.ps1.
 fn release(args: &[&str]) -> Result<()> {
     let opt = |k: &str| args.iter().find_map(|a| a.strip_prefix(k)).with_context(|| format!("missing {k}"));
     let notes = |k: &str| -> Result<String> { let f = opt(k)?; Ok(std::fs::read_to_string(f).with_context(|| f.to_string())?.trim_start_matches('\u{feff}').trim().to_string()) };
