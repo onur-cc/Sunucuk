@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunucuk: Windows'ta Laravel ve PHP için yerel geliştirme ortamı</title>
+<meta name="description" content="Projeyi www klasörüne koyun, blog.test adresinde açılsın. Web sunucusu, PHP sürümleri, veritabanı, e‑posta yakalama ve kuyruk işçileri tek pencerede. Ücretsiz, taşınabilir, Windows için.">
+<meta name="theme-color" content="#0d0c0d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f9f6f3" media="(prefers-color-scheme: light)">
+<link rel="icon" href="img/simge-48.png" type="image/png">
+<link rel="apple-touch-icon" href="img/simge-256.png">
+<link rel="alternate" hreflang="en" href="en/index.html">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<a class="skip" href="#icerik">İçeriğe geç</a>
+
+<header class="wrap top">
+  <picture>
+    <source srcset="img/logo-light.webp" media="(prefers-color-scheme: light)">
+    <img src="img/logo-dark.webp" width="360" height="96" alt="Sunucuk">
+  </picture>
+  <nav aria-label="Sayfa">
+    <a href="#laravel">Laravel</a>
+    <a href="#laragon">Laragon'dan geçiş</a>
+    <a href="#neler-var">Neler var</a>
+    <a href="#sinirlar">Sınırlar</a>
+    <a href="en/index.html" lang="en" hreflang="en">English</a>
+  </nav>
+</header>
+
+<main id="icerik">
+
+<section class="wrap hero">
+  <h1>Klasörü www'ye koyun, blog.test'te açılsın.</h1>
+  <p class="path"><span><i>D:\Sunucuk\</i>www\<b>blog</b></span> <i aria-hidden="true">→</i> <span><i>http://</i><b>blog</b>.test</span></p>
+  <p class="lead">Sunucuk, Windows'ta Laravel ve PHP geliştirmek için taşınabilir bir ortam. Web sunucusu, PHP sürümleri, veritabanı, e-posta yakalama ve kuyruk işçileri tek pencerede durur; hepsi tek klasördedir.</p>
+  <p class="go"><a class="btn" href="#indir">Sunucuk 1.0'ı indir</a> <a href="#laravel">Laravel için ne yapıyor?</a></p>
+  <p class="small">Ücretsiz, MIT lisanslı. Windows 10 ve 11, 64 bit. Kurulum dosyası ya da zip olarak gelir, arayüzü Türkçe ve İngilizce.</p>
+  <figure class="shot">
+    <picture>
+      <source srcset="img/hero-dar-tr-light.webp" media="(max-width: 40rem) and (prefers-color-scheme: light)" width="366" height="590">
+      <source srcset="img/hero-dar-tr-dark.webp" media="(max-width: 40rem)" width="366" height="590">
+      <source srcset="img/hero-tr-light.webp" media="(prefers-color-scheme: light)">
+      <img src="img/hero-tr-dark.webp" width="1400" height="880" alt="Sunucuk'un Laravel sayfası: blog.test projesi hazır, kuyruk işçisi çalışıyor, artisan komutları ve projenin sürücü ayarları görünüyor.">
+    </picture>
+    <figcaption>Laravel sayfası. Kuyruk açık, <code>migrate</code>, <code>tinker</code> ve diğer komutlar tek tık; kendi artisan komutunuz için de alan var.</figcaption>
+  </figure>
+</section>
+
+<section class="wrap row" id="laravel">
+  <h2>Proje neden açılmıyor, siz aramadan söyler</h2>
+  <div>
+    <p>Depodan yeni çektiğiniz bir projede genelde aynı şeyler eksiktir. Sunucuk PHP sürümünü ve eklentilerini, Composer paketlerini, <code>.env</code> dosyasını, <code>APP_KEY</code>'i, veritabanını, migration'ları, storage bağlantısını, önbelleği ve ön yüzü kontrol eder. Bulduklarının çoğu tek tıkla düzelir.</p>
+    <figure class="shot">
+      <picture><source srcset="img/saglik-tr-light.webp" media="(prefers-color-scheme: light)"><img src="img/saglik-tr-dark.webp" width="568" height="208" loading="lazy" alt="Proje Sağlığı: Composer paketleri kurulu değil, APP_KEY boş, .env dosyasında DB_PORT farklı. Yanlarında Kur, Farkları gör ve Hepsini düzelt düğmeleri var."></picture>
+    </figure>
+    <p><code>.env</code> değişecekse önce farkı görürsünüz, eski dosya <code>backup/env</code> içine alınır. Uzak bir sunucuyu gösteren veritabanı, Redis ve e-posta ayarlarına dokunulmaz.</p>
+    <p>Aynı kontrol terminalde:</p>
+<pre tabindex="0" role="region" aria-label="snc check çıktısı"><span class="p">&gt;</span> snc check magaza
+<span class="y">ok</span>  PHP 8.5.14
+<span class="y">ok</span>  PHP eklentileri tamam
+<span class="n">!!</span>  Composer paketleri kurulu değil
+<span class="y">ok</span>  .env var
+<span class="n">!!</span>  APP_KEY boş
+<span class="n">!!</span>  .env farklı ayarlar içeriyor: DB_PORT
+<span class="y">ok</span>  Veritabanı: magaza
+<span class="p">&gt;</span> snc fix magaza</pre>
+  </div>
+</section>
+
+<section class="wrap row">
+  <h2>Kuyruk, zamanlayıcı ve Vite için ayrı terminal açmayın</h2>
+  <div>
+    <p>Sunucuk bunları projenin PHP sürümüyle arka planda çalıştırır. İsterseniz "Tümünü başlat" onları da açar.</p>
+    <dl>
+      <div><dt>Kuyruk</dt><dd><code>queue:listen</code>, kod değişince yeniden başlatmak gerekmez</dd></div>
+      <div><dt>Zamanlayıcı</dt><dd><code>schedule:work</code></dd></div>
+      <div><dt>Vite</dt><dd><code>npm run dev</code>, HTTPS açıkken sitenin sertifikasını kullanır</dd></div>
+      <div><dt>Reverb</dt><dd><code>reverb:start</code>, yalnızca bu bilgisayarda dinler</dd></div>
+    </dl>
+    <p>Hepsinin kaydı, PHP'nin, web sunucusunun, veritabanının ve <code>laravel.log</code>'un yanında tek listede akar. Hata yığınındaki bir satıra tıklayınca dosya PhpStorm, VS Code ya da Cursor'da o satırda açılır.</p>
+    <figure class="shot">
+      <picture>
+        <source srcset="img/kayit-dar-tr-light.webp" media="(max-width: 40rem) and (prefers-color-scheme: light)" width="348" height="322">
+        <source srcset="img/kayit-dar-tr-dark.webp" media="(max-width: 40rem)" width="348" height="322">
+        <source srcset="img/kayit-tr-light.webp" media="(prefers-color-scheme: light)">
+        <img src="img/kayit-tr-dark.webp" width="1154" height="436" loading="lazy" alt="Kayıtlar sayfası: Laravel kayıtları saat ve seviyeyle listeleniyor, yanda seçili hatanın dosya ve satır numaraları var.">
+      </picture>
+    </figure>
+    <p>Adım adım hata ayıklamak için Xdebug'ı kurar, <code>php.ini</code>'yi ve VS Code'un <code>launch.json</code> dosyasını ayarlar; oradaki diğer kayıtlarınız kalır.</p>
+  </div>
+</section>
+
+<section class="wrap row">
+  <h2>Aynı sorguyu 12 kez attığınızı görün</h2>
+  <div>
+    <p>İzleyiciyi açınca seçtiğiniz sitenin istekleri, SQL sorguları, <code>dump()</code> çıktıları, işleri, e-postaları ve hataları canlı listelenir. Yavaş ve tekrarlanan (N+1) sorgular işaretlenir, yanında onları çalıştıran satır yazar.</p>
+    <figure class="shot">
+      <picture>
+        <source srcset="img/izleyici-dar-tr-light.webp" media="(max-width: 40rem) and (prefers-color-scheme: light)" width="563" height="435">
+        <source srcset="img/izleyici-dar-tr-dark.webp" media="(max-width: 40rem)" width="563" height="435">
+        <source srcset="img/izleyici-tr-light.webp" media="(prefers-color-scheme: light)">
+        <img src="img/izleyici-tr-dark.webp" width="1154" height="720" loading="lazy" alt="İzleyici sayfası: solda istekler süre ve sorgu sayısıyla, sağda bir istekte tekrarlanan sorgu ve kaynak satırı.">
+      </picture>
+    </figure>
+    <p>Projeye paket ya da dosya eklenmez. Veriler yalnızca bellekte durur, parolalar gizlenir, kapatınca hepsi silinir. Terminalde karşılığı <code>snc watch blog</code>. <code>artisan serve</code> ile açılan siteler izlenmez.</p>
+  </div>
+</section>
+
+<section class="wrap row">
+  <h2>Eski proje PHP 8.4'te, yenisi 8.6'da, ikisi de açık</h2>
+  <div>
+    <p>Her site kendi PHP sürümüyle çalışır ve hepsi aynı anda açık kalabilir. Terminaldeki <code>php</code>, <code>composer</code> ve <code>snc artisan</code> da içinde bulunduğunuz projenin sürümünü kullanır.</p>
+    <figure class="shot">
+      <picture>
+        <source srcset="img/siteler-dar-tr-light.webp" media="(max-width: 40rem) and (prefers-color-scheme: light)" width="380" height="324">
+        <source srcset="img/siteler-dar-tr-dark.webp" media="(max-width: 40rem)" width="380" height="324">
+        <source srcset="img/siteler-tr-light.webp" media="(prefers-color-scheme: light)">
+        <img src="img/siteler-tr-dark.webp" width="792" height="324" loading="lazy" alt="Siteler listesi: Laravel, WordPress, React ve sade PHP siteleri; PHP sürümü ve HTTPS her satırda ayrı seçiliyor.">
+      </picture>
+      <figcaption>Portlar bu örnek kurulumda farklı. Normalde siteler 80 ve 443 portundadır, adreste port yazmaz.</figcaption>
+    </figure>
+    <p>Projedeki Laravel sürümü seçili PHP'yi desteklemiyorsa, örneğin Laravel 12 ile PHP 8.6, uyarı çıkar ve kurulu uygun sürüme tek tıkla geçersiniz. HTTPS de site site açılır; Laravel'de <code>APP_URL</code> birlikte değişir.</p>
+  </div>
+</section>
+
+<section class="wrap row">
+  <h2>Projenin neye ihtiyacı olduğu projenin içinde yazsın</h2>
+  <div>
+    <p><code>snc.toml</code> PHP sürümünü, eklentileri, servisleri, HTTPS'i ve işçileri tutar. Parola içermez, depoya eklenebilir. Projeyi alan kişi <code>snc up</code> yazar; Sunucuk eksikleri gösterir, sorar, kurar ve projeyi açar.</p>
+    <figure class="shot">
+      <picture><source srcset="img/proje-tr-light.webp" media="(prefers-color-scheme: light)"><img src="img/proje-tr-dark.webp" width="597" height="347" loading="lazy" alt="Proje dosyası penceresi: php 8.4, intl ve bcmath eklentileri, MySQL 8.4 ve Mailpit servisleri, queue işçisi; altında bu bilgisayarda yapılacaklar ve Hazırla ve başlat düğmesi."></picture>
+    </figure>
+  </div>
+</section>
+
+<section class="wrap row">
+  <h2>GitHub'a gönderirken .env geride kalır</h2>
+  <div>
+    <p>Üç adımda depo açılır ve proje gider. Depo siz değiştirmezseniz gizlidir. <code>.env</code>, anahtarlar, veritabanı dökümleri ve <code>vendor</code> gönderilmeden önce yakalanır; eski kayıtlarda kalmış olanlar da aranır.</p>
+    <figure class="shot">
+      <picture><source srcset="img/git-tr-light.webp" media="(prefers-color-scheme: light)"><img src="img/git-tr-dark.webp" width="697" height="577" loading="lazy" alt="Git ve GitHub penceresi: gidecek dosyalar, kayıt mesajı, GitHub'da yeni gizli depo ve GitHub'a gönder düğmesi."></picture>
+    </figure>
+    <p>Oturumu Git'in kendi penceresi açar. Sunucuk parolanızı ya da jetonunuzu saklamaz ve <code>--force</code> kullanmaz. GitLab, Bitbucket ya da kendi sunucunuzdaki hazır bir depoya da gönderebilirsiniz.</p>
+    <h3>Yedekler bilgisayardan şifreli çıkar</h3>
+    <p>Projeler ve veritabanları elle, her gün ya da her hafta yedeklenir. Yer olarak Google Drive, OneDrive ya da Dropbox klasörünüzü, harici bir diski, ağ klasörünü veya S3 uyumlu bir depoyu seçersiniz. Geri yükleme her zaman yeni bir adla kurar, var olanın üstüne yazmaz.</p>
+    <p class="todo">Yedek şifresi kaybolursa yedekler açılamaz; Sunucuk da açamaz. Şifreyi başka bir yerde de saklayın.</p>
+  </div>
+</section>
+
+<section class="wrap row" id="laragon">
+  <h2>Laragon'dan geçiş kopyalayarak olur</h2>
+  <div>
+    <p>Laragon klasörü yalnızca okunur. İçindeki dosyalar ve veritabanları olduğu gibi kalır; denemek için ondan vazgeçmeniz gerekmez.</p>
+    <ol class="steps">
+      <li>Laragon'da MySQL'i durdurun.</li>
+      <li>Sunucuk'ta "Laragon'dan taşı"yı açın. Projeler, bağlı oldukları MySQL ya da MariaDB veritabanları ve kaplayacakları yer listelenir.</li>
+      <li>İstediklerinizi seçip kopyalayın. Veritabanı geçici bir kopya üzerinden alınır, Laravel ve WordPress ayarları yeni yere uyarlanır, daha yüksek olan PHP sınırlarınız da gelebilir.</li>
+      <li>Projeleri burada deneyin. Laragon'u kaldırıp kaldırmamak size kalmış.</li>
+    </ol>
+    <p>Terminalde: <code>snc laragon</code> yalnızca listeler, <code>snc laragon C:\laragon --all</code> taşır. Paketleri yeniden indirmek istemezseniz Laragon'un <code>bin</code> klasörünü bağlayabilirsiniz; oraya hiçbir şey yazılmaz.</p>
+    <p class="small">Sunucuk bağımsız bir projedir, Laragon ile bağlantısı yoktur.</p>
+  </div>
+</section>
+
+<!-- YAKINDA:BAŞLA  Google kaydı yapılıp gerçek hesapla denenince silin ve yedekleme metnine Google Drive'ı ekleyin. -->
+<section class="wrap" aria-labelledby="yakinda">
+  <div class="next">
+    <h2 id="yakinda">Üzerinde çalışılıyor, 1.0'da yok</h2>
+    <dl>
+      <div><dt>Google Drive'a doğrudan</dt><dd>Drive programı kurulu olmadan yedekleme. Bugün bilgisayardaki Drive klasörüyle çalışır.</dd></div>
+    </dl>
+  </div>
+</section>
+<!-- YAKINDA:BİTİŞ -->
+
+<section class="wrap row" id="neler-var">
+  <h2>Neler var</h2>
+  <div>
+    <p>İndirdiğiniz dosyada yalnızca Sunucuk vardır. Aşağıdakiler siz isteyince kendi sitelerinden iner.</p>
+    <dl>
+      <div><dt>Web</dt><dd>Apache ya da Nginx, otomatik sanal sunucular, HTTPS, Node ve Python uygulamalarına yönlendirme</dd></div>
+      <div><dt>PHP</dt><dd>Yan yana birden çok sürüm, eklenti ve <code>php.ini</code> yönetimi, Xdebug ve phpredis</dd></div>
+      <div><dt>Veritabanı</dt><dd>MySQL, MariaDB, PostgreSQL, MongoDB, Redis, Memcached, Meilisearch; yedekleme, geri yükleme, içe aktarma</dd></div>
+      <div><dt>Araçlar</dt><dd>Composer, Node.js, Python, Git, Adminer, HeidiSQL, Mailpit</dd></div>
+      <div><dt>Yeni proje</dt><dd>Laravel ile React, Vue ve Livewire başlangıç kitleri, WordPress, Symfony, CodeIgniter, CakePHP, Drupal, Slim, Vite, Next.js</dd></div>
+      <div><dt>Yedekten proje</dt><dd>Eski projenin klasöründen ya da <code>.zip</code>, <code>.tar.gz</code>, <code>.7z</code>, <code>.rar</code> arşivinden kurar; <code>.sql</code> dökümü yeni bir veritabanına girer, canlı sunucu bağlantısı kesilir</dd></div>
+      <div><dt>Paylaşım</dt><dd>Cloudflared ya da ngrok ile geçici genel adres</dd></div>
+      <div><dt>Windows</dt><dd>Tepsi simgesinde hızlı panel, <code>Ctrl+Alt+Space</code> ile her yerden komut paleti, terminalde <code>snc</code></dd></div>
+    </dl>
+    <p>Servisler yalnızca kendi bilgisayarınızda dinler; ağdaki cihazlara açmak ayrı bir ayardır. Sunucuk kullanım verisi toplamaz. İnternete paket indirmek, sürümlere bakmak ve sizin istediğiniz işler için bağlanır.</p>
+  </div>
+</section>
+
+<section class="wrap row" id="sinirlar">
+  <h2>Önceden bilmeniz gerekenler</h2>
+  <div>
+    <ul class="plain">
+      <li><strong>Horizon ve Pail çalışmaz.</strong> İkisi de Windows'ta bulunmayan <code>pcntl</code> eklentisini ister.</li>
+      <li><strong>Klasör yolu sade olmalı.</strong> <code>D:\Sunucuk</code> gibi yazılabilir bir yer seçin. <code>Program Files</code> olmaz. Yolda boşluk ve Türkçe harf çalışır ama sade bir yol başka araçlarla sorun çıkarmaz.</li>
+      <li><strong>Yeni adresler yönetici izni ister.</strong> <code>.test</code> adresleri Windows'un hosts dosyasına yazılır, liste değişince Windows sorar. İzin vermek istemezseniz adres kalıbını <code>{name}.localhost</code> yapın.</li>
+      <li><strong>Program imzalı değil.</strong> İlk açılışta Windows SmartScreen uyarı gösterebilir. İndirdiğiniz dosyayı yanındaki SHA-256 değeriyle karşılaştırabilirsiniz.</li>
+      <li><strong>PHP, Apache ve MySQL, Visual C++ çalışma zamanı ister.</strong> Çoğu bilgisayarda vardır. Eksik ya da eskiyse Sunucuk bunu söyler ve Microsoft'un sayfasını açar.</li>
+      <li><strong>Canlı sunucu değildir.</strong> Yerel geliştirme için ayarlanmıştır.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="wrap get" id="indir">
+  <div>
+    <h2>Başlamak</h2>
+    <ol class="steps">
+      <li>Kurulum dosyasını çalıştırın ya da zip'i <code>D:\Sunucuk</code> gibi bir klasöre açıp <code>sunucuk.exe</code>'yi başlatın.</li>
+      <li>"Başlangıç paketini kur"a basın: Apache, PHP, MySQL, Mailpit, Composer ve Adminer iner.</li>
+      <li>"Tümünü başlat"a basın ve projenizi <code>www</code> içine koyun.</li>
+    </ol>
+    <p class="go"><a class="btn" href="https://github.com/onur-cc/Sunucuk/releases/download/v1.0.0/sunucuk-1.0.0-setup.exe">sunucuk-1.0.0-setup.exe</a> <a href="https://github.com/onur-cc/Sunucuk/releases/download/v1.0.0/sunucuk-1.0.0-win-x64.zip">Zip</a> <a href="https://github.com/onur-cc/Sunucuk">Kaynak kod</a></p>
+  </div>
+  <img src="img/maskot.webp" width="223" height="238" alt="" loading="lazy">
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Sunucuk MIT lisanslıdır. İndirilen programlar kendi lisanslarına tabidir ve Sunucuk ile birlikte dağıtılmaz.</p>
+    <p>Laravel, Laravel Holdings Inc. markasıdır. Bu sayfada ve ekran görüntülerinde geçen diğer ad ve logolar sahiplerine aittir, yalnızca ilgili programı göstermek için kullanılır. Sunucuk'un onlarla bağlantısı yoktur.</p>
+    <p>Ekran görüntüleri örnek projelerle çekildi. Bu sayfa çerez kullanmaz ve başka bir siteden dosya yüklemez.</p>
+  </div>
+</footer>
+</body>
+</html>

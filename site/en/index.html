@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunucuk: a local development environment for Laravel and PHP on Windows</title>
+<meta name="description" content="Put a project in the www folder and it opens at blog.test. Web server, PHP versions, databases, mail catching and queue workers in one window. Free, portable, for Windows.">
+<meta name="theme-color" content="#0d0c0d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f9f6f3" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../img/simge-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../img/simge-256.png">
+<link rel="alternate" hreflang="tr" href="../index.html">
+<link rel="stylesheet" href="../stil.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="wrap top">
+  <picture>
+    <source srcset="../img/logo-light.webp" media="(prefers-color-scheme: light)">
+    <img src="../img/logo-dark.webp" width="360" height="96" alt="Sunucuk">
+  </picture>
+  <nav aria-label="Page">
+    <a href="#laravel">Laravel</a>
+    <a href="#laragon">From Laragon</a>
+    <a href="#included">What it runs</a>
+    <a href="#limits">Limits</a>
+    <a href="../index.html" lang="tr" hreflang="tr">Türkçe</a>
+  </nav>
+</header>
+
+<main id="content">
+
+<section class="wrap hero">
+  <h1>Put the folder in www, open it at blog.test.</h1>
+  <p class="path"><span><i>D:\Sunucuk\</i>www\<b>blog</b></span> <i aria-hidden="true">→</i> <span><i>http://</i><b>blog</b>.test</span></p>
+  <p class="lead">Sunucuk is a portable environment for developing Laravel and PHP on Windows. The web server, PHP versions, databases, mail catching and queue workers sit in one window, and all of it in one folder.</p>
+  <p class="go"><a class="btn" href="#download">Download Sunucuk 1.0</a> <a href="#laravel">What does it do for Laravel?</a></p>
+  <p class="small">Free, under the MIT licence. Windows 10 and 11, 64-bit. Comes as an installer or a zip, in English and Turkish.</p>
+  <figure class="shot">
+    <picture>
+      <source srcset="../img/hero-dar-en-light.webp" media="(max-width: 40rem) and (prefers-color-scheme: light)" width="366" height="590">
+      <source srcset="../img/hero-dar-en-dark.webp" media="(max-width: 40rem)" width="366" height="590">
+      <source srcset="../img/hero-en-light.webp" media="(prefers-color-scheme: light)">
+      <img src="../img/hero-en-dark.webp" width="1400" height="880" alt="The Laravel page of Sunucuk: the project blog.test is ready, its queue worker is running, with artisan commands and the project's driver settings.">
+    </picture>
+    <figcaption>The Laravel page. The queue is on; <code>migrate</code>, <code>tinker</code> and others are one click away, and there is a field for any other artisan command.</figcaption>
+  </figure>
+</section>
+
+<section class="wrap row" id="laravel">
+  <h2>It tells you why a project does not open</h2>
+  <div>
+    <p>A freshly cloned project usually lacks the same few things. Sunucuk checks the PHP version and its extensions, Composer packages, <code>.env</code>, <code>APP_KEY</code>, the database, migrations, the storage link, caches and the front end. Most of what it finds is fixed with one click.</p>
+    <figure class="shot">
+      <picture><source srcset="../img/saglik-en-light.webp" media="(prefers-color-scheme: light)"><img src="../img/saglik-en-dark.webp" width="568" height="208" loading="lazy" alt="Project Health: Composer packages are not installed, APP_KEY is empty, .env has a different DB_PORT. Buttons: Install, Review and Fix all."></picture>
+    </figure>
+    <p>When <code>.env</code> has to change you see the difference first, and the old file goes to <code>backup/env</code>. Database, Redis and mail settings that point at a remote server are left alone.</p>
+    <p>The same check in a terminal:</p>
+<pre tabindex="0" role="region" aria-label="Output of snc check"><span class="p">&gt;</span> snc check magaza
+<span class="y">ok</span>  PHP 8.5.14
+<span class="y">ok</span>  PHP extensions are complete
+<span class="n">!!</span>  Composer packages are not installed
+<span class="y">ok</span>  .env exists
+<span class="n">!!</span>  APP_KEY is empty
+<span class="n">!!</span>  .env has different settings: DB_PORT
+<span class="y">ok</span>  Database: magaza
+<span class="p">&gt;</span> snc fix magaza</pre>
+  </div>
+</section>
+
+<section class="wrap row">
+  <h2>No extra terminals for the queue, the scheduler and Vite</h2>
+  <div>
+    <p>Sunucuk runs them in the background with the project's own PHP version. If you like, "Start all" starts them too.</p>
+    <dl>
+      <div><dt>Queue</dt><dd><code>queue:listen</code>, picks up code changes without a restart</dd></div>
+      <div><dt>Scheduler</dt><dd><code>schedule:work</code></dd></div>
+      <div><dt>Vite</dt><dd><code>npm run dev</code>, uses the site's certificate when HTTPS is on</dd></div>
+      <div><dt>Reverb</dt><dd><code>reverb:start</code>, listens on this computer only</dd></div>
+    </dl>
+    <p>Their output runs in one list with PHP, the web server, the database and <code>laravel.log</code>. Click a line of a stack trace and the file opens at that line in PhpStorm, VS Code or Cursor.</p>
+    <figure class="shot">
+      <picture>
+        <source srcset="../img/kayit-dar-en-light.webp" media="(max-width: 40rem) and (prefers-color-scheme: light)" width="348" height="322">
+        <source srcset="../img/kayit-dar-en-dark.webp" media="(max-width: 40rem)" width="348" height="322">
+        <source srcset="../img/kayit-en-light.webp" media="(prefers-color-scheme: light)">
+        <img src="../img/kayit-en-dark.webp" width="1154" height="436" loading="lazy" alt="The Logs page: Laravel entries with time and level, and beside them the files and line numbers of the selected error.">
+      </picture>
+    </figure>
+    <p>For step debugging it installs Xdebug and sets up <code>php.ini</code> and VS Code's <code>launch.json</code>; your other entries in that file stay.</p>
+  </div>
+</section>
+
+<section class="wrap row">
+  <h2>See that you ran the same query 12 times</h2>
+  <div>
+    <p>Switch the watcher on and the requests, SQL queries, <code>dump()</code> output, jobs, mails and errors of the site you chose are listed live. Slow and repeated (N+1) queries are marked, next to the line of code that ran them.</p>
+    <figure class="shot">
+      <picture>
+        <source srcset="../img/izleyici-dar-en-light.webp" media="(max-width: 40rem) and (prefers-color-scheme: light)" width="563" height="435">
+        <source srcset="../img/izleyici-dar-en-dark.webp" media="(max-width: 40rem)" width="563" height="435">
+        <source srcset="../img/izleyici-en-light.webp" media="(prefers-color-scheme: light)">
+        <img src="../img/izleyici-en-dark.webp" width="1154" height="720" loading="lazy" alt="Watcher page: requests with time and number of queries on the left, a repeated query and its source line on the right.">
+      </picture>
+    </figure>
+    <p>No package or file is added to the project. The data stays in memory, passwords are hidden, and everything is gone when you switch it off. In a terminal: <code>snc watch blog</code>. Sites opened with <code>artisan serve</code> are not watched.</p>
+  </div>
+</section>
+
+<section class="wrap row">
+  <h2>The old project on PHP 8.4, the new one on 8.6, both open</h2>
+  <div>
+    <p>Every site runs on its own PHP version, and all of them can be up at once. In a terminal, <code>php</code>, <code>composer</code> and <code>snc artisan</code> also use the version of the project you are in.</p>
+    <figure class="shot">
+      <picture>
+        <source srcset="../img/siteler-dar-en-light.webp" media="(max-width: 40rem) and (prefers-color-scheme: light)" width="380" height="324">
+        <source srcset="../img/siteler-dar-en-dark.webp" media="(max-width: 40rem)" width="380" height="324">
+        <source srcset="../img/siteler-en-light.webp" media="(prefers-color-scheme: light)">
+        <img src="../img/siteler-en-dark.webp" width="792" height="324" loading="lazy" alt="List of sites: Laravel, WordPress, React and plain PHP; the PHP version and HTTPS are chosen on each row.">
+      </picture>
+      <figcaption>The ports are special to this sample setup. Normally sites use 80 and 443, and the address has no port.</figcaption>
+    </figure>
+    <p>If a project's Laravel version does not support the chosen PHP, for example Laravel 12 with PHP 8.6, you get a warning and one click switches to a suitable version you have. HTTPS is also set per site; for Laravel, <code>APP_URL</code> changes with it.</p>
+  </div>
+</section>
+
+<section class="wrap row">
+  <h2>Keep what a project needs inside the project</h2>
+  <div>
+    <p><code>snc.toml</code> holds the PHP version, extensions, services, HTTPS and workers. It contains no passwords and can be committed. Whoever clones the project types <code>snc up</code>; Sunucuk shows what is missing, asks, installs it and starts the project.</p>
+    <figure class="shot">
+      <picture><source srcset="../img/proje-en-light.webp" media="(prefers-color-scheme: light)"><img src="../img/proje-en-dark.webp" width="597" height="327" loading="lazy" alt="The project file window: php 8.4, the extensions intl and bcmath, MySQL 8.4 and Mailpit, a queue worker; below, what will be done on this computer and a button to start."></picture>
+    </figure>
+  </div>
+</section>
+
+<section class="wrap row">
+  <h2>Your .env stays behind when you send to GitHub</h2>
+  <div>
+    <p>Three steps create the repository and send the project. It is private unless you change that. <code>.env</code>, keys, database dumps and <code>vendor</code> are caught before anything is sent, and earlier commits are searched for them too.</p>
+    <figure class="shot">
+      <picture><source srcset="../img/git-en-light.webp" media="(prefers-color-scheme: light)"><img src="../img/git-en-dark.webp" width="697" height="577" loading="lazy" alt="The Git and GitHub window: the files that go in, the commit message, a new private repository and the button Send to GitHub."></picture>
+    </figure>
+    <p>Git's own window handles the sign-in. Sunucuk does not store your password or token and never uses <code>--force</code>. You can also send to an existing repository on GitLab, Bitbucket or your own server.</p>
+    <h3>Backups leave the computer encrypted</h3>
+    <p>Projects and databases are backed up by hand, daily or weekly. Choose your Google Drive, OneDrive or Dropbox folder, an external disk, a network folder or S3-compatible storage. Restoring always creates a new name and never overwrites what is there.</p>
+    <p class="todo">If the backup password is lost, the backups cannot be opened, not even by Sunucuk. Keep it somewhere else as well.</p>
+  </div>
+</section>
+
+<section class="wrap row" id="laragon">
+  <h2>Moving from Laragon makes copies</h2>
+  <div>
+    <p>The Laragon folder is only read. Its files and databases stay as they are, so you do not have to give it up to try this.</p>
+    <ol class="steps">
+      <li>Stop MySQL in Laragon.</li>
+      <li>Open "Move from Laragon" in Sunucuk. It lists the projects, the MySQL or MariaDB databases they use, and the space they will take.</li>
+      <li>Tick what you want and copy. Databases are taken from a temporary copy, Laravel and WordPress settings are adapted to the new place, and PHP limits that were higher can come along.</li>
+      <li>Try the projects here. Whether you keep Laragon is up to you.</li>
+    </ol>
+    <p>In a terminal, <code>snc laragon</code> only lists and <code>snc laragon C:\laragon --all</code> moves. To avoid downloading packages again you can link Laragon's <code>bin</code> folder; nothing is written there.</p>
+    <p class="small">Sunucuk is an independent project and has no connection to Laragon.</p>
+  </div>
+</section>
+
+<!-- UPCOMING:START  Delete once the Google registration is done and tried with a real account, and add Google Drive to the backup text. -->
+<section class="wrap" aria-labelledby="upcoming">
+  <div class="next">
+    <h2 id="upcoming">Being worked on, not in 1.0</h2>
+    <dl>
+      <div><dt>Straight to Google Drive</dt><dd>Backups without the Drive program installed. Today it works with the Drive folder on your computer.</dd></div>
+    </dl>
+  </div>
+</section>
+<!-- UPCOMING:END -->
+
+<section class="wrap row" id="included">
+  <h2>What it runs</h2>
+  <div>
+    <p>The download contains only Sunucuk. Everything below is downloaded from its own source when you ask for it.</p>
+    <dl>
+      <div><dt>Web</dt><dd>Apache or Nginx, automatic virtual hosts, HTTPS, forwarding to Node and Python apps</dd></div>
+      <div><dt>PHP</dt><dd>Several versions side by side, extensions and <code>php.ini</code>, Xdebug and phpredis</dd></div>
+      <div><dt>Databases</dt><dd>MySQL, MariaDB, PostgreSQL, MongoDB, Redis, Memcached, Meilisearch; backup, restore, import</dd></div>
+      <div><dt>Tools</dt><dd>Composer, Node.js, Python, Git, Adminer, HeidiSQL, Mailpit</dd></div>
+      <div><dt>New projects</dt><dd>Laravel and its React, Vue and Livewire starter kits, WordPress, Symfony, CodeIgniter, CakePHP, Drupal, Slim, Vite, Next.js</dd></div>
+      <div><dt>From a backup</dt><dd>Sets up an old project from its folder or a <code>.zip</code>, <code>.tar.gz</code>, <code>.7z</code> or <code>.rar</code>; the <code>.sql</code> dump goes into a new database and links to the live server are cut</dd></div>
+      <div><dt>Sharing</dt><dd>A temporary public address through Cloudflared or ngrok</dd></div>
+      <div><dt>Windows</dt><dd>Quick panel on the tray icon, command palette from anywhere with <code>Ctrl+Alt+Space</code>, <code>snc</code> in the terminal</dd></div>
+    </dl>
+    <p>Services listen on your own computer only; opening them to the network is a separate setting. Sunucuk collects no usage data. It goes online to download packages, to look for new versions and for what you ask it to do.</p>
+  </div>
+</section>
+
+<section class="wrap row" id="limits">
+  <h2>Good to know first</h2>
+  <div>
+    <ul class="plain">
+      <li><strong>Horizon and Pail do not work.</strong> Both need the <code>pcntl</code> extension, which does not exist on Windows.</li>
+      <li><strong>Use a plain folder path.</strong> Pick a writable place such as <code>D:\Sunucuk</code>. Not <code>Program Files</code>. Spaces and letters such as ş, ı or é work, but a plain path keeps other tools out of trouble.</li>
+      <li><strong>New addresses need administrator approval.</strong> <code>.test</code> addresses go into the Windows hosts file, and Windows asks when the list changes. To avoid that, set the address pattern to <code>{name}.localhost</code>.</li>
+      <li><strong>The program is not signed.</strong> Windows SmartScreen may warn you the first time. You can compare the download with the SHA-256 value next to it.</li>
+      <li><strong>PHP, Apache and MySQL need the Visual C++ runtime.</strong> Most computers have it. If it is missing or too old, Sunucuk tells you and opens Microsoft's page.</li>
+      <li><strong>It is not a production server.</strong> It is set up for local development.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="wrap get" id="download">
+  <div>
+    <h2>Getting started</h2>
+    <ol class="steps">
+      <li>Run the installer, or unpack the zip into a folder such as <code>D:\Sunucuk</code> and start <code>sunucuk.exe</code>.</li>
+      <li>Press "Install starter bundle": it downloads Apache, PHP, MySQL, Mailpit, Composer and Adminer.</li>
+      <li>Press "Start all" and put your project into <code>www</code>.</li>
+    </ol>
+    <p class="go"><a class="btn" href="https://github.com/onur-cc/Sunucuk/releases/download/v1.0.0/sunucuk-1.0.0-setup.exe">sunucuk-1.0.0-setup.exe</a> <a href="https://github.com/onur-cc/Sunucuk/releases/download/v1.0.0/sunucuk-1.0.0-win-x64.zip">Zip</a> <a href="https://github.com/onur-cc/Sunucuk">Source code</a></p>
+  </div>
+  <img src="../img/maskot.webp" width="223" height="238" alt="" loading="lazy">
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Sunucuk is under the MIT licence. The programs it downloads have their own licences and are not distributed with it.</p>
+    <p>Laravel is a trademark of Laravel Holdings Inc. Other names and logos on this page and in the screenshots belong to their owners and only show which program is meant. Sunucuk has no connection to them.</p>
+    <p>The screenshots show sample projects. This page sets no cookies and loads nothing from other sites.</p>
+  </div>
+</footer>
+</body>
+</html>

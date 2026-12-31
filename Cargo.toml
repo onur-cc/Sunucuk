@@ -1,0 +1,69 @@
+[package]
+name = "sunucuk"
+version = "1.0.0"
+edition = "2024"
+description = "Portable local web development environment for Windows"
+license = "MIT"
+repository = "https://github.com/onur-cc/Sunucuk"
+default-run = "sunucuk"
+
+[lib]
+name = "sunucuk"
+path = "src/lib.rs"
+
+[[bin]]
+name = "sunucuk"
+path = "src/main.rs"
+
+[[bin]]
+name = "snc"
+path = "src/cli.rs"
+
+[dependencies]
+anyhow = "1"
+argon2 = { version = "0.6", default-features = false, features = ["alloc"] }
+chacha20poly1305 = { version = "0.11", default-features = false, features = ["alloc"] }
+ed25519-dalek = { version = "3", default-features = false }
+eframe = "0.38"
+flate2 = "1"
+getrandom = "0.4"
+hmac = "0.13"
+md-5 = "0.11"
+rcgen = { version = "0.14", features = ["x509-parser"] }
+regex = "1"
+rfd = "0.18"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+time = { version = "0.3", features = ["local-offset", "formatting", "macros"] }
+toml = "1"
+tray-icon = "0.29"
+ureq = "3"
+windows = { version = "0.62", features = [
+  "Win32_Graphics_Gdi", "Win32_Storage_EnhancedStorage", "Win32_Storage_FileSystem", "Win32_System_Com_StructuredStorage", "Win32_System_Variant",
+  "Win32_UI_Shell_Common", "Win32_UI_Shell_PropertiesSystem", "Win32_UI_WindowsAndMessaging",
+] }
+windows-sys = { version = "0.61", features = [
+  "Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_NetworkManagement_IpHelper", "Win32_Networking_WinSock",
+  "Win32_Security", "Win32_Security_Authorization", "Win32_Security_Cryptography", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_System_Console", "Win32_System_Diagnostics_ToolHelp", "Win32_System_IO", "Win32_System_JobObjects", "Win32_System_Pipes", "Win32_System_ProcessStatus", "Win32_System_Registry", "Win32_System_SystemInformation", "Win32_System_Threading",
+  "Win32_UI_HiDpi", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging",
+] }
+winreg = "0.56"
+zip = { version = "9", default-features = false, features = ["deflate"] }
+
+[build-dependencies]
+image = { version = "0.25", default-features = false, features = ["ico", "png"] }
+resvg = { version = "0.51.0", default-features = false }
+winresource = "0.1"
+
+[profile.dev.package."*"]
+opt-level = 1
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+strip = true
+panic = "unwind"
+
+[workspace]
+members = ["setup"]

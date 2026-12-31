@@ -1,0 +1,15 @@
+# The setup program: carries the finished files, unpacks them to a temporary folder and starts `sunucuk.exe --setup` there.
+# A package of its own, so that it stays small and building it does not build Sunucuk again. See scripts/package.ps1.
+[package]
+name = "sunucuk-setup"
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Globalization", "Win32_Storage_Compression", "Win32_System_Environment", "Win32_System_LibraryLoader", "Win32_UI_WindowsAndMessaging"] }
+
+[build-dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Storage_Compression"] }
+winresource = "0.1"
