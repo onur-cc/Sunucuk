@@ -58,6 +58,7 @@ Files = 'https://github.com/HESAP/sunucuk/releases/download/v{version}/sunucuk-{
    Çok eski sürümlerin bu sürüme doğrudan geçmesi sorun çıkaracaksa `-Minimum 1.0.0` ekleyin. Daha eskiler otomatik güncellenmez, kurulum dosyasını indirmeleri söylenir.
 8. **Yükleyin:** önce setup, zip ve `.sha256` dosyaları, **en son `sunucuk.json`**. Bu dosya yerine konduğu anda kurulu Sunucuk'lar yeni sürümü görmeye başlar. GitHub'da sürümü taslak olarak hazırlayın, beş dosyayı da ekleyin (etiket `v1.1.0`), sonra yayınlayın.
 9. **Deneyin:** önceki sürümün kurulu olduğu bir bilgisayarda `snc self-update` yeni sürümü göstermeli. Ardından uygulamadan "Güncelle ve yeniden başlat".
+10. **Tanıtım sayfasını yenileyin:** sürüm yayınlandıktan sonra `site/index.html` ve `site/en/index.html` içindeki indirme bağlantılarında ve düğmede sürüm numarasını değiştirip `main`'e gönderin. `site/` değişince sayfa kendiliğinden yayınlanır: https://onur-cc.github.io/Sunucuk/
 
 ## Bir şey ters giderse
 

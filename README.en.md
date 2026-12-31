@@ -110,7 +110,7 @@ Web server, PHP, database and Laravel logs run in one list. A line of a stack tr
 
 ## What is in it
 
-| | |
+| Area | Choices |
 |---|---|
 | **Web** | Apache or Nginx, automatic virtual hosts, HTTPS, proxying to Node and Python apps |
 | **PHP** | Several versions side by side, extensions, Xdebug, phpredis |

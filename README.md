@@ -110,7 +110,7 @@ Web sunucusu, PHP, veritabanı ve Laravel kayıtları tek listede akar. Hata yı
 
 ## Kutudan ne çıkıyor
 
-| | |
+| Konu | Seçenekler |
 |---|---|
 | **Web** | Apache ya da Nginx, otomatik sanal sunucular, HTTPS, Node ve Python uygulamalarına yönlendirme |
 | **PHP** | Yan yana birden çok sürüm, eklentiler, Xdebug, phpredis |
