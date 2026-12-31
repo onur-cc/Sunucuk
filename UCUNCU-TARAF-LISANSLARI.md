@@ -1,6 +1,6 @@
 # Üçüncü taraf lisansları
 
-Sunucuk MIT lisanslıdır ve başkalarının emeğinden de yararlanır: 253 Rust paketi, birkaç yazı tipi ve servislerin logoları. Bu dosyada onların lisansları ve telif satırları yer alır (Sunucuk 1.0.0, Windows x64).
+Sunucuk MIT lisanslıdır ve başkalarının emeğinden de yararlanır: 253 Rust paketi, birkaç yazı tipi ve servislerin logoları. Bu dosyada onların lisansları ve telif satırları yer alır (Sunucuk 1.1.0, Windows x64).
 
 ## 1. Özet
 
@@ -34,9 +34,9 @@ Logolar yalnızca hangi servisin gösterildiğini belirtir. Adlar ve logolar sah
 
 - PHP logosu: Colin Viebrock, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 - Git logosu: Jason Long, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
-- [Devicon](https://github.com/devicons/devicon), MIT, Copyright (c) 2015 konpa: apache, cloudflared, composer, git, laravel, mariadb, mongodb, mysql, nodejs, php, postgresql, python, redis
+- [Devicon](https://github.com/devicons/devicon), MIT, Copyright (c) 2015 konpa: apache, bun, cloudflared, composer, dbeaver, deno, git, laravel, mariadb, mongodb, mysql, nodejs, php, postgresql, python, redis, sqlite, symfony
 - [Mailpit](https://github.com/axllent/mailpit), MIT, © Ralph Slooten: mailpit
-- [Simple Icons](https://github.com/simple-icons/simple-icons), CC0: adminer, nginx, ngrok
+- [Simple Icons](https://github.com/simple-icons/simple-icons), CC0: adminer, nginx, ngrok, phpmyadmin
 - [gilbarbara/logos](https://github.com/gilbarbara/logos), CC0: meilisearch, memcached
 - Sunucuk için çizildi: react, wordpress, vscode
 
@@ -56,14 +56,20 @@ Bunlar Sunucuk ile birlikte gelmez. Siz isteyince kendi yayıncısından iner ve
 | PostgreSQL | get.enterprisedb.com | PostgreSQL License |
 | MongoDB | mongodb.org | SSPL-1.0 |
 | Redis | github.com/redis-windows | 8.0 ve sonrası RSALv2 / SSPLv1 / AGPLv3, 7.4 RSALv2 / SSPLv1, öncesi BSD-3-Clause |
-| Mailpit, Meilisearch, Node.js, Composer | GitHub, nodejs.org, getcomposer.org | MIT |
+| Mailpit, Meilisearch, Node.js, Composer, Bun, Deno, WP-CLI, Another Redis Desktop Manager | GitHub, nodejs.org, getcomposer.org | MIT |
+| phpMyAdmin | files.phpmyadmin.net | GPL-2.0 |
+| SeaweedFS, DBeaver Community | GitHub | Apache-2.0 |
+| DbGate | GitHub | GPL-3.0 |
+| MongoDB Compass | GitHub | SSPL-1.0 |
+| DB Browser for SQLite | GitHub | MPL-2.0 / GPL-3.0 |
+| Symfony CLI | GitHub | AGPL-3.0 |
 | Python | nuget.org | PSF-2.0 |
 | Git (MinGit), HeidiSQL | GitHub | GPL-2.0 |
 | Adminer | GitHub | Apache-2.0 / GPL-2.0 |
 | cloudflared | GitHub | Apache-2.0 |
 | ngrok | equinox.io | Kapalı kaynak |
 | Xdebug | xdebug.org | Xdebug License |
-| phpredis | downloads.php.net | PHP License |
+| PHP eklentileri: phpredis, Imagick, MongoDB, APCu, Memcached, PCOV, SQL Server | downloads.php.net | Her birinin kendi lisansı (PHP License, Apache-2.0, MIT) |
 | Kök sertifikalar (cacert.pem) | curl.se | MPL-2.0 |
 
 Memcached sizin verdiğiniz zip'ten kurulur (BSD-3-Clause). Laravel, WordPress ve Symfony gibi yeni projeler de kendi lisanslarını taşır.

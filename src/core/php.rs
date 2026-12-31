@@ -16,6 +16,19 @@ pub fn ini_arg(paths: &Paths, pkg: &Package) -> PathBuf { win::ascii_path(&ini_d
 /// php.exe as it should be started: it builds PHP_BINARY, which projects start again, from its own path.
 pub fn exe(pkg: &Package) -> PathBuf { win::ascii_path(&pkg.dir).join("php.exe") }
 
+/// php.exe that also finds the DLLs an add-on brought along. Windows looks for those on PATH, not next to the add-on.
+pub fn command(paths: &Paths, pkg: &Package) -> Command {
+    let mut c = Command::new(exe(pkg));
+    c.env("PATH", with_path(&[addon_dir(paths, pkg)])).creation_flags(win::NO_WINDOW);
+    c
+}
+
+/// PATH with these folders first.
+pub fn with_path(first: &[PathBuf]) -> std::ffi::OsString {
+    let now = std::env::var_os("PATH").unwrap_or_default();
+    std::env::join_paths(first.iter().map(|d| win::ascii_path(d)).chain(std::env::split_paths(&now)).filter(|d| !d.to_string_lossy().contains('"'))).unwrap_or(now)
+}
+
 pub fn ini_path(paths: &Paths, pkg: &Package) -> PathBuf {
     ini_dir(paths, pkg).join("php.ini")
 }
@@ -82,8 +95,8 @@ fn problems_with(paths: &Paths, pkg: &Package, ini: &str) -> Result<Vec<String>>
     let file = paths.tmp().join(format!("ini-{}-{}.ini", std::process::id(), TURN.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
     std::fs::create_dir_all(paths.tmp())?;
     std::fs::write(&file, ini)?;
-    let o = Command::new(exe(pkg)).arg("-c").arg(win::ascii_path(&file))
-        .args(["-d", "display_startup_errors=1", "-d", "display_errors=1", "-d", "log_errors=0", "-d", "html_errors=0", "-r", ""]).creation_flags(win::NO_WINDOW).output();
+    let o = command(paths, pkg).arg("-c").arg(win::ascii_path(&file))
+        .args(["-d", "display_startup_errors=1", "-d", "display_errors=1", "-d", "log_errors=0", "-d", "html_errors=0", "-r", ""]).output();
     let _ = std::fs::remove_file(&file);
     Ok(startup_problems(&String::from_utf8_lossy(&o?.stdout)))
 }
@@ -104,7 +117,7 @@ pub fn save_ini(paths: &Paths, pkg: &Package, ini: &str) -> Result<()> {
 
 /// What `php -i` says about the build: names as PHP prints them.
 pub fn build_facts(paths: &Paths, pkg: &Package) -> Result<Vec<(String, String)>> {
-    let o = Command::new(exe(pkg)).arg("-c").arg(ini_arg(paths, pkg)).arg("-i").creation_flags(win::NO_WINDOW).output()?;
+    let o = command(paths, pkg).arg("-c").arg(ini_arg(paths, pkg)).arg("-i").output()?;
     let out = String::from_utf8_lossy(&o.stdout).into_owned();
     Ok(["PHP Version", "Build Date", "Compiler", "Architecture", "Thread Safety", "Loaded Configuration File"].iter()
         .filter_map(|k| out.lines().find_map(|l| l.split_once(" => ").filter(|x| x.0 == *k)).map(|x| (k.to_string(), x.1.trim().to_string()))).collect())
@@ -112,7 +125,7 @@ pub fn build_facts(paths: &Paths, pkg: &Package) -> Result<Vec<(String, String)>
 
 /// The full phpinfo() page of this PHP with its php.ini, as a file.
 pub fn info_page(paths: &Paths, pkg: &Package) -> Result<PathBuf> {
-    let o = Command::new(win::ascii_path(&pkg.exe)).arg("-c").arg(ini_arg(paths, pkg)).arg("-i").creation_flags(win::NO_WINDOW).output()?;
+    let o = Command::new(win::ascii_path(&pkg.exe)).env("PATH", with_path(&[addon_dir(paths, pkg)])).arg("-c").arg(ini_arg(paths, pkg)).arg("-i").creation_flags(win::NO_WINDOW).output()?;
     let out = String::from_utf8_lossy(&o.stdout).into_owned();
     let Some(at) = out.find("<!DOCTYPE") else { bail!("phpinfo: {}", out.lines().next().unwrap_or("-")) };
     let file = paths.tmp().join(format!("phpinfo-{}.html", pkg.version()));

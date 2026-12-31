@@ -1,5 +1,5 @@
 //! Laravel support: project checks with one-click fixes, .env wiring, artisan, background workers and logs.
-use crate::{app::App, db, env, i18n::t, need::{self, Need}, packages::{self, Package, version_key}, php, quickapp::stream, services::{Spec, running}, sites::Site, ssl, watch, webconf, win};
+use crate::{app::{self, App}, db, env, i18n::t, need::{self, Need}, packages::{self, Package, version_key}, php, quickapp::stream, services::{Spec, running}, sites::Site, ssl, watch, webconf, win};
 use anyhow::{Context, Result, bail};
 use regex::Regex;
 use std::{ffi::OsString, fs, io::{Read, Seek, SeekFrom}, os::windows::process::CommandExt, path::{Path, PathBuf}, process::Command};
@@ -113,6 +113,11 @@ pub fn env_set(text: &str, key: &str, value: &str) -> String {
 }
 
 /// This computer, or a Docker-style service name such as "mysql". Servers elsewhere are never touched.
+/// An S3 address on this computer.
+pub fn local_s3(url: &str) -> bool {
+    url.split_once("://").is_some_and(|(_, r)| { let h = r.split(['/', ':']).next().unwrap_or(""); !h.is_empty() && is_local(h) })
+}
+
 pub fn is_local(host: &str) -> bool {
     let h = host.trim().to_lowercase();
     h == "null" || h == "::1" || h == "0.0.0.0" || h == "host.docker.internal" || h.starts_with("127.") || (!h.contains('.') && !h.contains(':'))
@@ -155,6 +160,15 @@ pub fn env_changes(app: &App, site: &Site, text: &str, use_sql: bool) -> Vec<Cha
     }
     if app.active("meilisearch").is_some() && locked(site, "laravel/scout").is_some() {
         want.push(("MEILISEARCH_HOST", format!("http://127.0.0.1:{}", c.ports.meilisearch)));
+    }
+    if app.active("seaweedfs").is_some() && locked(site, "league/flysystem-aws-s3-v3").is_some() {
+        let (end, empty) = (get("AWS_ENDPOINT").unwrap_or_default(), |k: &str| get(k).is_none_or(|v| v.is_empty()));
+        // Keys of a real account stay as they are.
+        if local_s3(&end) || (end.is_empty() && empty("AWS_ACCESS_KEY_ID")) {
+            want.extend([("AWS_ACCESS_KEY_ID", app::S3_KEY.into()), ("AWS_SECRET_ACCESS_KEY", app::S3_SECRET.into()), ("AWS_ENDPOINT", format!("http://127.0.0.1:{}", c.ports.s3)), ("AWS_USE_PATH_STYLE_ENDPOINT", "true".into())]);
+            if empty("AWS_DEFAULT_REGION") { want.push(("AWS_DEFAULT_REGION", "us-east-1".into())); }
+            if empty("AWS_BUCKET") { want.push(("AWS_BUCKET", webconf::site_id(site).replace('_', "-"))); }
+        }
     }
     let same = |old: &Option<String>, new: &str| match old { Some(o) => o == new, None => new.is_empty() || new == "null" };
     want.into_iter().filter(|(k, v)| !same(&get(k), v)).map(|(k, v)| Change { key: k.into(), old: get(k).unwrap_or_default(), new: v }).collect()
@@ -627,6 +641,13 @@ mod tests {
         assert_eq!(env_put(s, "NEW", "v"), format!("{s}\r\nNEW=v\r\n"));
         assert_eq!(env_put("A=1\nA=2\n", "A", "3"), "A=1\nA=3\n");
         assert_eq!(env_put("", "A", "3"), "A=3\n");
+    }
+
+    #[test]
+    fn only_an_s3_store_on_this_computer_is_ours() {
+        for (url, ours) in [("http://127.0.0.1:8333", true), ("http://localhost:9000/x", true), ("http://minio:9000", true), ("https://s3.eu-central-1.amazonaws.com", false), ("https://abc.r2.cloudflarestorage.com", false), ("", false), ("https://", false)] {
+            assert_eq!(local_s3(url), ours, "{url}");
+        }
     }
 
     #[test]

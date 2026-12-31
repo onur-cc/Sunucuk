@@ -5,7 +5,17 @@ use anyhow::{Context, Result, bail};
 use std::{collections::BTreeSet, fs, os::windows::process::CommandExt, path::{Path, PathBuf}, process::Command};
 
 /// Services a user can switch on and off, in start order. The web server and PHP are always included.
-pub const OPTIONAL: &[&str] = &["mysql", "mariadb", "postgresql", "mongodb", "redis", "memcached", "mailpit", "meilisearch"];
+pub const OPTIONAL: &[&str] = &["mysql", "mariadb", "postgresql", "mongodb", "redis", "memcached", "mailpit", "meilisearch", "seaweedfs"];
+
+/// The key of the local S3 store. It only answers on this computer, like the databases with their empty password.
+pub const S3_KEY: &str = "sunucuk";
+pub const S3_SECRET: &str = "sunucuk-secret";
+
+/// Packages the web server shows as a page of localhost.
+const WEB_TOOLS: &[&str] = &["adminer", "phpmyadmin"];
+
+/// Text for a PHP string in single quotes.
+fn php_text(s: &str) -> String { s.replace('\\', "\\\\").replace('\'', "\\'") }
 
 #[derive(Clone)]
 pub struct App {
@@ -109,7 +119,7 @@ impl App {
         let v = pkg.version();
         let parts: Vec<&str> = v.split('.').collect();
         // Data survives patch upgrades; a new major (or minor, for MySQL and MongoDB) gets its own folder.
-        let keep = if pkg.kind == "postgresql" { 1 } else { 2 };
+        let keep = if matches!(pkg.kind, "postgresql" | "seaweedfs") { 1 } else { 2 };
         win::ascii_path(&self.paths.data()).join(format!("{}-{}", pkg.kind, parts[..parts.len().min(keep)].join(".")))
     }
 
@@ -122,6 +132,7 @@ impl App {
             "nginx" => Some(etc.join("nginx").join("nginx.conf")),
             "mysql" | "mariadb" => self.active(id).map(|k| etc.join("mysql").join(format!("{}.ini", k.name))),
             "postgresql" => self.active(id).map(|k| self.data_dir(k).join("postgresql.conf")),
+            "seaweedfs" => Some(etc.join("seaweedfs").join("s3.json")),
             _ => id.starts_with("proc:").then(|| self.paths.procfile()),
         }
     }
@@ -196,6 +207,18 @@ impl App {
                 s.cwd = data;
                 s
             }
+            "seaweedfs" => {
+                let s3 = c.ports.s3;
+                let up = |n: u16| s3.checked_add(n).unwrap_or(s3 - 10 + n);
+                let mut a = vec!["-logtostderr".into(), "server".into(), format!("-dir={}", str(data)), format!("-ip={bind}"), format!("-ip.bind={bind}"), "-filer".into(), "-s3".into(),
+                    // It would send usage figures to its makers otherwise.
+                    "-master.telemetry=false".into(), "-master.volumeSizeLimitMB=1024".into(), "-volume.max=0".into(),
+                    format!("-s3.config={}", str(win::ascii_path(&p.etc()).join("seaweedfs").join("s3.json")))];
+                for (name, port) in [("s3", s3), ("master", up(1)), ("volume", up(2)), ("filer", up(3))] {
+                    a.extend([format!("-{name}.port={port}"), format!("-{name}.port.grpc={}", if port > 55000 { port - 10000 } else { port + 10000 })]);
+                }
+                mk(pkg, a, vec![s3, up(3)], vec![])
+            }
             "mailpit" => mk(pkg, vec!["--smtp".into(), format!("{bind}:{}", c.ports.mail_smtp), "--listen".into(), format!("{bind}:{}", c.ports.mail_ui),
                 "--database".into(), str(p.data().join("mailpit.db"))], vec![c.ports.mail_smtp, c.ports.mail_ui], vec![]),
             _ => bail!("unknown service: {id}"),
@@ -215,10 +238,10 @@ impl App {
             return webconf::generate(self);
         }
         if id.starts_with("lara:") { return Ok(()); }
-        if !["mysql", "mariadb", "postgresql", "mongodb", "redis", "meilisearch"].contains(&id) { return Ok(()); }
+        if !["mysql", "mariadb", "postgresql", "mongodb", "redis", "meilisearch", "seaweedfs"].contains(&id) { return Ok(()); }
         let pkg = self.need(id)?;
         let data = self.data_dir(pkg);
-        if id != "redis" && id != "meilisearch" && !data.to_string_lossy().is_ascii() {
+        if !["redis", "meilisearch", "seaweedfs"].contains(&id) && !data.to_string_lossy().is_ascii() {
             bail!("{}: {}", self.paths.root.display(), t(
                 "veritabanları klasör yolunda Türkçe karakter desteklemiyor. Sunucuk'u D:\\Sunucuk gibi bir klasöre taşıyın.",
                 "databases do not support non-English letters in the folder path. Move Sunucuk to a folder such as D:\\Sunucuk."));
@@ -249,6 +272,14 @@ impl App {
                 c.args(["-U", "postgres", "-A", "trust", "-E", "UTF8", "--locale=C", "-D"]).arg(&data);
                 init(c, &data)?;
             },
+            "seaweedfs" => {
+                fs::create_dir_all(&data)?;
+                let f = self.paths.etc().join("seaweedfs").join("s3.json");
+                if !f.is_file() {
+                    fs::create_dir_all(f.parent().context("no folder")?)?;
+                    fs::write(&f, format!("{{\n  \"identities\": [\n    {{\n      \"name\": \"sunucuk\",\n      \"credentials\": [{{ \"accessKey\": \"{S3_KEY}\", \"secretKey\": \"{S3_SECRET}\" }}],\n      \"actions\": [\"Admin\", \"Read\", \"Write\", \"List\", \"Tagging\"]\n    }}\n  ]\n}}\n"))?;
+                }
+            }
             _ => fs::create_dir_all(&data)?,
         }
         Ok(())
@@ -264,6 +295,25 @@ impl App {
             let text = include_str!("../assets/adminer.php").replace("{{ADMINER}}", &fwd(&a.exe)).replace("{{PORT}}", &self.config.ports.mysql.to_string());
             write_if_changed(&self.paths.etc().join("adminer").join("index.php"), &text)?;
         }
+        if let Some(a) = self.active("phpmyadmin").filter(|a| !a.external) {
+            let dir = self.paths.etc().join("phpmyadmin");
+            let (file, tmp) = (dir.join("config.php"), self.paths.tmp().join("phpmyadmin"));
+            fs::create_dir_all(&tmp)?;
+            // Kept between starts, or everyone would be signed out each time.
+            let old = fs::read_to_string(&file).ok().and_then(|s| Some(s.split_once("['blowfish_secret'] = '")?.1.split_once('\'')?.0.to_string())).filter(|s| s.len() == 32);
+            let secret = match old { Some(s) => s, None => quickapp::random_token(32)? };
+            write_if_changed(&file, &include_str!("../assets/phpmyadmin.php").replace("{{SECRET}}", &secret).replace("{{PORT}}", &self.config.ports.mysql.to_string())
+                .replace("{{TMP}}", &php_text(&fwd(&tmp))).replace("{{PASSWORD}}", &php_text(&self.config.db_password)))?;
+            write_if_changed(&a.dir.join("config.inc.php"), &format!("<?php\n// Written by Sunucuk. Your own settings go in custom.php in the folder named below.\ninclude '{}';\n", php_text(&fwd(&file))))?;
+        }
+        Ok(())
+    }
+
+    /// After an install: its commands work in terminals that are already open, and a page of the web server is there once that has read its settings again.
+    pub fn installed(&mut self, kind: &str, log: &dyn Fn(String)) -> Result<()> {
+        self.refresh();
+        env::write_shims(self)?;
+        if WEB_TOOLS.contains(&kind) && self.pid(&self.config.web_server).is_some() { self.reload(log)?; }
         Ok(())
     }
 

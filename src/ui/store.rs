@@ -18,6 +18,17 @@ fn about(kind: &str) -> &'static str {
         "memcached" => t("Bellek içi önbellek", "In-memory cache"),
         "mailpit" => t("E-posta testi • SMTP • Web arayüzü", "Mail testing • SMTP • Web interface"),
         "meilisearch" => t("Arama motoru • Laravel Scout", "Search engine • Laravel Scout"),
+        "seaweedfs" => t("Dosya deposu • S3 uyumlu", "File storage • S3 compatible"),
+        "bun" => t("Hızlı JavaScript çalışma ortamı", "Fast JavaScript runtime"),
+        "deno" => t("JavaScript ve TypeScript çalışma ortamı", "JavaScript and TypeScript runtime"),
+        "wpcli" => t("WordPress komut satırı • wp", "WordPress command line • wp"),
+        "symfony" => t("Symfony komut satırı", "Symfony command line"),
+        "phpmyadmin" => t("MySQL ve MariaDB yönetimi • Tarayıcıda", "MySQL and MariaDB manager • In the browser"),
+        "dbgate" => t("SQL, MongoDB ve Redis yönetim programı", "Manager for SQL, MongoDB and Redis"),
+        "dbeaver" => t("Kapsamlı veritabanı programı", "Full database program"),
+        "compass" => t("MongoDB'nin kendi yönetim programı", "MongoDB's own manager"),
+        "redisdesktop" => t("Redis yönetim programı", "Redis manager"),
+        "sqlitebrowser" => t("SQLite dosyalarını açar ve düzenler", "Opens and edits SQLite files"),
         "nodejs" => t("JavaScript çalışma ortamı • npm", "JavaScript runtime • npm"),
         "python" => t("Programlama dili", "Programming language"),
         "composer" => t("PHP bağımlılık yöneticisi", "PHP dependency manager"),
@@ -43,6 +54,17 @@ fn story(kind: &str) -> &'static str {
         "memcached" => t("Verileri bellekte tutan yalın bir önbellek sunucusu.", "A plain cache server that keeps data in memory."),
         "mailpit" => t("Projelerinizin gönderdiği e-postaları yakalar ve tarayıcıda gösterir. Hiçbir ileti dışarı çıkmaz.", "Catches the mail your projects send and shows it in the browser. No message leaves this computer."),
         "meilisearch" => t("Yazım hatalarına dayanıklı, hızlı bir arama motoru. Laravel Scout ile kullanılabilir.", "A fast search engine that tolerates typos. Works with Laravel Scout."),
+        "seaweedfs" => t("Bu bilgisayarda çalışan S3 uyumlu dosya deposu. Laravel'de dosya yüklemeyi bulut hesabı açmadan denersiniz.", "S3 compatible file storage on this computer. Try file uploads in Laravel without a cloud account."),
+        "bun" => t("JavaScript ve TypeScript çalıştırır, paketleri kurar ve derler. Node.js ile yan yana durabilir.", "Runs JavaScript and TypeScript, installs packages and bundles them. Can live next to Node.js."),
+        "deno" => t("JavaScript ve TypeScript'i ek kurulum istemeden, izinleri sorarak çalıştırır.", "Runs JavaScript and TypeScript without extra setup and asks for permissions."),
+        "wpcli" => t("WordPress'i terminalden yönetir: eklenti, tema, kullanıcı ve güncellemeler. Proje klasöründe wp yazmanız yeter.", "Manages WordPress from the terminal: plugins, themes, users and updates. Just type wp in the project folder."),
+        "symfony" => t("Symfony projeleri için komut satırı aracı. Terminalde symfony yazarak kullanılır.", "The command line tool for Symfony projects. Type symfony in the terminal."),
+        "phpmyadmin" => t("MySQL ve MariaDB için bilinen yönetim sayfası. Tarayıcıda, parola sormadan açılır; yalnızca bu bilgisayardan girilir.", "The well-known manager for MySQL and MariaDB. Opens in the browser without asking for a password, on this computer only."),
+        "dbgate" => t("MySQL, MariaDB, PostgreSQL, MongoDB, Redis ve SQLite'ı tek pencerede yönetir.", "Manages MySQL, MariaDB, PostgreSQL, MongoDB, Redis and SQLite in one window."),
+        "dbeaver" => t("Pek çok veritabanını destekleyen kapsamlı bir program. Bağlandığınız türün sürücüsünü ilk seferde kendisi indirir.", "A full program for many kinds of databases. It downloads the driver of a kind the first time you connect."),
+        "compass" => t("MongoDB veritabanlarına bakmak, sorgu yazmak ve kayıtları düzenlemek için.", "For browsing MongoDB databases, writing queries and editing documents."),
+        "redisdesktop" => t("Redis'teki anahtarları listeler, değerlerini gösterir ve düzenler.", "Lists the keys in Redis, shows their values and edits them."),
+        "sqlitebrowser" => t("Laravel'in SQLite dosyası gibi tek dosyalık veritabanlarını açar.", "Opens single-file databases such as Laravel's SQLite file."),
         "nodejs" => t("Tarayıcı dışında JavaScript çalıştırır; npm ve Vite için gereklidir.", "Runs JavaScript outside the browser; needed for npm and Vite."),
         "python" => t("Betikler ve araçlar için genel amaçlı programlama dili.", "A general-purpose programming language for scripts and tools."),
         "composer" => t("PHP projelerinin kitaplıklarını kurar ve günceller. Laravel projeleri onunla oluşturulur.", "Installs and updates the libraries of PHP projects. Laravel projects are created with it."),
@@ -63,6 +85,11 @@ fn group_name(g: Group) -> &'static str {
         Group::Tool => t("Araç", "Tool"),
     }
 }
+
+/// Tools that are a page of the local web server.
+const WEB: [&str; 2] = ["phpmyadmin", "adminer"];
+
+fn opens(kind: &str) -> bool { packages::has_window(kind) || WEB.contains(&kind) }
 
 /// Tabs after "All", in order.
 const GROUPS: [Group; 4] = [Group::Web, Group::Database, Group::Runtime, Group::Tool];
@@ -430,6 +457,7 @@ impl Ui {
         if let Some(p) = &l.active {
             if !l.version.is_empty() && item(ui, if l.pinned { ico::UNPIN } else { ico::PIN }, &format!("{} {}", l.version, if l.pinned { t("sürümünü serbest bırak", "- unpin") } else { t("sürümünde kal", "- stay on it") })) { self.pin_version(l, &l.version); }
             if let Some(u) = &l.series && item(ui, if l.hidden { ico::EYE } else { ico::EYE_OFF }, &format!("{} {}", u.to, if l.hidden { t("bildirimini göster", "- show its notice") } else { t("bildirimini gizle", "- hide its notice") })) { self.toggle_series(u.id()); }
+            if opens(l.id()) && item(ui, ico::OPEN, t("Aç", "Open")) { self.open_program(l.id()); }
             if item(ui, ico::FOLDER, t("Klasörü aç", "Open folder")) { win::shell_open(&p.dir); }
         }
         if item(ui, ico::DOC, t("Sürüm notları", "Release notes")) { win::shell_open(facts::notes(l.id(), l.newest.as_deref().unwrap_or(&l.version))); }
@@ -491,6 +519,7 @@ impl Ui {
         };
         let tip = self.standing(l).3;
         ui.visuals_mut().disabled_alpha = 1.0;
+        if opens(l.id()) && icon_button(ui, ico::OPEN, &format!("{} · {}", l.kind.title, t("Aç", "Open")), list.is_empty(), vec2(w, 36.0)).clicked() { self.open_program(l.id()); }
         ui.horizontal(|ui| {
             let b = ui.add_enabled_ui(!list.is_empty() && self.download.is_none(), |ui| icon_button(ui, if news.is_some() { ico::ADD } else { ico::SYNC }, &name, !list.is_empty(), vec2(w - 44.0, 36.0))).inner;
             let b = b.on_hover_text(list.iter().map(|u| format!("{} → {}", u.from, u.to)).collect::<Vec<_>>().join("\n")).on_disabled_hover_text(if self.download.is_some() { t("Başka bir kurulum sürüyor", "Another install is running").into() } else { tip });
@@ -553,6 +582,14 @@ impl Ui {
         }
     }
 
+    /// Starts a program with its own window, or shows a tool that is a web page.
+    fn open_program(&mut self, kind: &'static str) {
+        if WEB.contains(&kind) { let on = if self.app.active("mysql").or(self.app.active("mariadb")).is_some() { "mysql" } else { "postgresql" }; return self.open_tool(on, kind, ""); }
+        let Some(p) = self.app.active(kind) else { return };
+        let r = std::process::Command::new(&p.exe).current_dir(&p.dir).spawn().map(|_| ()).map_err(Into::into);
+        self.check(r);
+    }
+
     pub fn manage(&mut self, kind: &'static str) {
         self.form.manage = Some(kind);
         if catalog::DOWNLOADABLE.contains(&kind) && !matches!(self.catalog.get(kind), Some(None) | Some(Some(Ok(_)))) { self.fetch_catalog(kind); }
@@ -581,13 +618,13 @@ impl Ui {
         if self.download.is_some() { return; }
         let prog = Arc::new(Progress::default());
         self.download = Some((packages::kind(kind).map_or(kind, |k| k.title).into(), prog.clone()));
-        self.job(None, Some(t("Kurulum tamam", "Installed")), move |a, log| {
+        self.job(None, Some(t("Kurulum tamam", "Installed")), move |mut a, log| {
             let list = catalog::fetch(kind)?;
             let r = catalog::starter(kind, &list);
             log(format!("↓ {}", r.url));
             download::install(&a.paths, r, &prog)?;
             log(format!("✓ {}", r.name));
-            Ok(())
+            a.installed(kind, log)
         });
     }
 
@@ -595,7 +632,7 @@ impl Ui {
         let Some(z) = rfd::FileDialog::new().add_filter("zip", &["zip"]).pick_file() else { return };
         self.app.pin(kind);
         self.save();
-        self.job(None, Some(t("Kurulum tamam", "Installed")), move |a, _| download::import_zip(&a.paths, kind, &z).map(|_| ()));
+        self.job(None, Some(t("Kurulum tamam", "Installed")), move |mut a, log| { download::import_zip(&a.paths, kind, &z)?; a.installed(kind, log) });
     }
 
     /// Versions of one program: what is installed, what can be added.

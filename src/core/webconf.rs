@@ -77,19 +77,23 @@ fn sync_dir(dir: &Path, wanted: Vec<(String, String)>) -> Result<()> {
     Ok(())
 }
 
-struct Block<'a> { names: Vec<String>, root: String, php: Option<u16>, proxy: Option<&'a str>, adminer: Option<String>, id: String, ssl: bool }
+/// Folders of phpMyAdmin that no browser asks for.
+const PMA_INNER: &str = "(libraries|setup|sql|templates|vendor|examples)";
+
+struct Block<'a> { names: Vec<String>, root: String, php: Option<u16>, proxy: Option<&'a str>, adminer: Option<String>, pma: Option<String>, id: String, ssl: bool }
 
 fn blocks(app: &App) -> Vec<Block<'_>> {
     let port = |s| site_php(app, s).map(|p| app.php_port(&p.name));
     let adminer = app.paths.etc().join("adminer");
     let mut v = vec![Block {
         names: vec!["localhost".into()], root: fwd(&app.config.www(&app.paths)), php: port(None), proxy: None,
-        adminer: adminer.join("index.php").is_file().then(|| fwd(&adminer)), id: "00-default".into(),
+        adminer: adminer.join("index.php").is_file().then(|| fwd(&adminer)),
+        pma: app.active("phpmyadmin").filter(|p| p.dir.join("config.inc.php").is_file()).map(|p| fwd(&p.dir)), id: "00-default".into(),
         // Has to answer there as soon as one site does, or that site would be shown for every unknown name.
         ssl: app.any_ssl(),
     }];
     v.extend(app.sites.iter().filter(|s| s.enabled).map(|s| Block {
-        names: s.names(), root: fwd(&s.root), php: port(Some(s)), proxy: s.proxy.as_deref(), adminer: None, id: site_id(s), ssl: s.ssl,
+        names: s.names(), root: fwd(&s.root), php: port(Some(s)), proxy: s.proxy.as_deref(), adminer: None, pma: None, id: site_id(s), ssl: s.ssl,
     }));
     v
 }
@@ -104,6 +108,11 @@ fn apache_vhost(app: &App, b: &Block) -> Result<String> {
     body += &format!("    <Directory \"{}\">\n        Options Indexes FollowSymLinks\n        AllowOverride All\n        {access}\n    </Directory>\n", b.root);
     if let Some(a) = &b.adminer {
         body += &format!("    Alias /adminer \"{a}\"\n    <Directory \"{a}\">\n        Require local\n    </Directory>\n");
+    }
+    // Signs in by itself, so a request that a tunnel passed on must not reach it either.
+    if let Some(a) = &b.pma {
+        body += &format!("    Alias /phpmyadmin \"{a}\"\n    <Directory \"{a}\">\n        <RequireAll>\n            Require local\n            Require expr \"-z %{{HTTP:X-Forwarded-For}}\"\n        </RequireAll>\n    </Directory>\n    \
+            <LocationMatch \"(?i)^/phpmyadmin/{PMA_INNER}/\">\n        Require all denied\n    </LocationMatch>\n");
     }
     if let Some(p) = b.proxy {
         let p = p.trim_end_matches('/');
@@ -185,6 +194,11 @@ fn nginx_server(app: &App, pkg: &Package, b: &Block, default: bool) -> Result<St
             s += &format!("    location = /adminer {{ return 301 /adminer/; }}\n    location /adminer/ {{\n        allow 127.0.0.1;\n        allow ::1;\n        deny all;\n        \
                  alias \"{a}/\";\n        {}        fastcgi_param SCRIPT_FILENAME \"{a}/index.php\";\n    }}\n",
                 fcgi(port).replace("        fastcgi_param SCRIPT_FILENAME $request_filename;\n", ""));
+        }
+        if let (Some(a), Some(port)) = (&b.pma, b.php) {
+            s += &format!("    location = /phpmyadmin {{ return 301 /phpmyadmin/; }}\n    location ^~ /phpmyadmin/ {{\n        allow 127.0.0.1;\n        allow ::1;\n        deny all;\n        \
+                 if ($http_x_forwarded_for) {{ return 403; }}\n        alias \"{a}/\";\n        index index.php;\n        \
+                 location ~* ^/phpmyadmin/{PMA_INNER}/ {{ deny all; }}\n        location ~* ^/phpmyadmin/(.+\\.php)$ {{\n        alias \"{a}/$1\";\n        {}        }}\n    }}\n", fcgi(port));
         }
         s += "    location / {\n        try_files $uri $uri/ /index.php?$query_string;\n        autoindex on;\n    }\n";
         if let Some(port) = b.php {

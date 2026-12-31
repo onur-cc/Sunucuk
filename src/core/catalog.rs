@@ -20,8 +20,8 @@ pub struct Release {
 }
 
 pub const DOWNLOADABLE: &[&str] = &[
-    "apache", "nginx", "php", "mysql", "mariadb", "postgresql", "mongodb", "redis", "mailpit", "meilisearch", "nodejs", "python",
-    "composer", "git", "heidisql", "adminer", "cloudflared", "ngrok",
+    "apache", "nginx", "php", "mysql", "mariadb", "postgresql", "mongodb", "redis", "mailpit", "meilisearch", "seaweedfs", "nodejs", "bun", "deno", "python",
+    "composer", "wpcli", "symfony", "git", "phpmyadmin", "heidisql", "adminer", "dbgate", "dbeaver", "compass", "redisdesktop", "sqlitebrowser", "cloudflared", "ngrok",
 ];
 
 fn rel(kind: &'static str, version: &str, url: String, sha256: Option<String>, archive: Archive) -> Release {
@@ -35,7 +35,7 @@ fn github(kind: &'static str, repo: &str, asset: &str, archive: Archive) -> Resu
     let re = Regex::new(asset)?;
     let a = j["assets"].as_array().into_iter().flatten().find(|a| re.is_match(s(a, "name"))).context("no matching release file")?;
     let sha = s(a, "digest").strip_prefix("sha256:").map(String::from);
-    let v = s(&j, "tag_name").trim_start_matches('v').replace(".windows", "");
+    let v = s(&j, "tag_name").trim_start_matches("bun-").trim_start_matches('v').replace(".windows", "");
     Ok(vec![rel(kind, &v, s(a, "browser_download_url").into(), sha, archive)])
 }
 
@@ -166,6 +166,24 @@ pub fn fetch(kind: &str) -> Result<Vec<Release>> {
         "git" => github("git", "git-for-windows/git", r"^MinGit-[\d.]+-64-bit\.zip$", Archive::Zip)?,
         "heidisql" => github("heidisql", "HeidiSQL/HeidiSQL", r"64_Portable\.zip$", Archive::Zip)?,
         "adminer" => github("adminer", "vrana/adminer", r"^adminer-[\d.]+\.php$", Archive::File("adminer.php"))?,
+        "phpmyadmin" => {
+            let j = json("https://www.phpmyadmin.net/home_page/version.json")?;
+            let v = s(&j, "version");
+            let url = format!("https://files.phpmyadmin.net/phpMyAdmin/{v}/phpMyAdmin-{v}-all-languages.zip");
+            let sum = text(&format!("{url}.sha256"))?;
+            vec![rel("phpmyadmin", v, url, sum.split_whitespace().next().map(String::from), Archive::Zip)]
+        }
+        "seaweedfs" => github("seaweedfs", "seaweedfs/seaweedfs", r"^windows_amd64\.zip$", Archive::Zip)?,
+        // The build that also runs on processors without AVX2.
+        "bun" => github("bun", "oven-sh/bun", r"^bun-windows-x64-baseline\.zip$", Archive::Zip)?,
+        "deno" => github("deno", "denoland/deno", r"^deno-x86_64-pc-windows-msvc\.zip$", Archive::Zip)?,
+        "wpcli" => github("wpcli", "wp-cli/wp-cli", r"^wp-cli-[\d.]+\.phar$", Archive::File("wp-cli.phar"))?,
+        "symfony" => github("symfony", "symfony-cli/symfony-cli", r"^symfony-cli_windows_amd64\.zip$", Archive::Zip)?,
+        "dbgate" => github("dbgate", "dbgate/dbgate", r"^dbgate-[\d.]+-win_x64\.zip$", Archive::Zip)?,
+        "dbeaver" => github("dbeaver", "dbeaver/dbeaver", r"^dbeaver-ce-[\d.]+-windows-x86_64\.zip$", Archive::Zip)?,
+        "compass" => github("compass", "mongodb-js/compass", r"^mongodb-compass-[\d.]+-win32-x64\.zip$", Archive::Zip)?,
+        "redisdesktop" => github("redisdesktop", "qishibo/AnotherRedisDesktopManager", r"win-[\d.]+-x64\.zip$", Archive::Zip)?,
+        "sqlitebrowser" => github("sqlitebrowser", "sqlitebrowser/sqlitebrowser", r"win64\.zip$", Archive::Zip)?,
         "cloudflared" => github("cloudflared", "cloudflare/cloudflared", r"^cloudflared-windows-amd64\.exe$", Archive::File("cloudflared.exe"))?,
         "ngrok" => vec![rel("ngrok", "3", "https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-windows-amd64.zip".into(), None, Archive::Zip)],
         _ => bail!("{kind}: {}", crate::i18n::t("indirme kaynağı yok, zip olarak içe aktarın", "no download source, import it as a zip")),

@@ -32,7 +32,10 @@ In a terminal, `php`, `composer` and `snc artisan` use the PHP version of the pr
 | Web | Apache, Nginx, automatic virtual hosts, HTTPS with a local certificate authority, proxying to an app (Node, Python…) |
 | PHP | Several versions side by side, a version per site, extensions and php.ini |
 | Databases | MySQL, MariaDB, PostgreSQL, MongoDB, Redis, Memcached, Meilisearch; create, back up, restore, import, password. Asks before writing over an existing database and backs it up first |
-| Tools | Node.js, Python, Composer, Git, HeidiSQL, Adminer, Mailpit (catches e-mail) |
+| Database managers | phpMyAdmin, Adminer, HeidiSQL, DbGate, DBeaver, MongoDB Compass. With several installed, pick one from the arrow beside the button on the Database page; your choice is remembered. Another Redis Desktop Manager and DB Browser for SQLite open from the Packages page |
+| File storage | SeaweedFS works like S3 on this computer (port 8333, access key `sunucuk`, secret key `sunucuk-secret`). For a project with `league/flysystem-aws-s3-v3`, syncing `.env` fills in the address and keys; keys of a real account are left alone. A bucket is created by the first upload |
+| PHP extensions | Xdebug, phpredis, Imagick, MongoDB, APCu, Memcached, PCOV, SQL Server. SQL Server also needs Microsoft's ODBC driver |
+| Tools | Node.js, Bun, Deno, Python, Composer, Git, WP-CLI (`wp`), Symfony CLI (`symfony`), Mailpit (catches e-mail) |
 | New project | Laravel and its starter kits, WordPress, Symfony, CodeIgniter, CakePHP, Drupal, Slim, Vite, Next.js, Git; add your own in `etc/quickapps.toml` |
 | Choosing a version | New projects use the latest version; templates such as Laravel, WordPress, Symfony, Drupal, Vite and Next.js also offer older ones. A suitable PHP is selected, and downloaded if missing. `snc versions Laravel`, `snc new Laravel blog --version=12`. Composer refuses old versions with known security holes (such as Laravel 11 and earlier) unless you allow it in the window or add `--insecure` |
 | Project from a backup | From an old project's folder or a `.zip`, `.tar.gz`, `.7z` or `.rar`: finds the type, version, required PHP and the `.sql` / `.sql.gz` dump. The dump always goes into a new database, `.env` or `wp-config.php` is adapted, and links to the live database and mail server are cut. The backup is not changed. `snc restore backup.zip` only looks, `snc restore backup.zip blog` creates the project |
@@ -66,7 +69,7 @@ The `auto.*.conf` files in `etc/apache2/sites` and `etc/nginx/sites` are written
 ## Security
 
 - Services listen on `127.0.0.1` / `::1` only. Network access is a separate setting.
-- Packages come over HTTPS from the projects' own sites. The SHA-256 is checked where the publisher gives one; for Apache, Nginx, MySQL, PostgreSQL, Python, ngrok and phpredis Sunucuk relies on HTTPS alone.
+- Packages come over HTTPS from the projects' own sites. The SHA-256 is checked where the publisher gives one; for Apache, Nginx, MySQL, PostgreSQL, Python, ngrok, DB Browser for SQLite and the PHP extensions other than Xdebug, Sunucuk relies on HTTPS alone.
 - The backup password and service keys are kept in `etc/backup.secret`, locked to your Windows account. **If the backup password is lost, the backups cannot be opened, not even by Sunucuk.** Keep it somewhere outside this computer too.
 - The key of the local certificate authority (`etc/ssl/sunucuk-ca.key`) belongs to this computer. Do not share it.
 - For local development only; do not use it as a live server.

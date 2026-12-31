@@ -113,9 +113,11 @@ Web sunucusu, PHP, veritabanı ve Laravel kayıtları tek listede akar. Hata yı
 | Konu | Seçenekler |
 |---|---|
 | **Web** | Apache ya da Nginx, otomatik sanal sunucular, HTTPS, Node ve Python uygulamalarına yönlendirme |
-| **PHP** | Yan yana birden çok sürüm, eklentiler, Xdebug, phpredis |
+| **PHP** | Yan yana birden çok sürüm, Xdebug, phpredis, Imagick, MongoDB ve başka eklentiler |
 | **Veritabanı** | MySQL, MariaDB, PostgreSQL, MongoDB, Redis, Memcached, Meilisearch |
-| **Araçlar** | Composer, Node.js, Python, Git, Adminer, HeidiSQL, Mailpit |
+| **Dosya deposu** | SeaweedFS: bilgisayarınızda S3, Laravel'de dosya yüklemeyi denemek için |
+| **Veritabanı yönetimi** | phpMyAdmin, Adminer, HeidiSQL, DbGate, DBeaver, MongoDB Compass, Another Redis Desktop Manager, DB Browser for SQLite |
+| **Araçlar** | Composer, Node.js, Bun, Deno, Python, Git, WP-CLI, Symfony CLI, Mailpit |
 | **Yeni proje** | Laravel ile React, Vue ve Livewire kitleri, WordPress, Symfony, CodeIgniter, CakePHP, Drupal, Slim, Vite, Next.js |
 | **Yedekten proje** | Eski klasörden ya da `.zip`, `.tar.gz`, `.7z`, `.rar` arşivinden, `.sql` dökümüyle birlikte |
 | **Paylaşım** | Cloudflared ya da ngrok ile geçici genel adres |

@@ -36,6 +36,8 @@ pub struct Config {
     pub notify: Notify,
     /// Milliseconds from which the watcher calls a query slow.
     pub slow_query: u16,
+    /// Program the Database page opens; empty takes the first one installed.
+    pub db_tool: String,
     pub ports: Ports,
     pub php_workers: u16,
     pub db_password: String,
@@ -148,6 +150,8 @@ pub struct Ports {
     pub mail_smtp: u16,
     pub mail_ui: u16,
     pub meilisearch: u16,
+    /// SeaweedFS also takes the three after it, and the same four 10000 higher.
+    pub s3: u16,
     pub php_base: u16,
 }
 
@@ -155,7 +159,7 @@ impl Default for Ports {
     fn default() -> Self {
         Self {
             http: 80, https: 443, mysql: 3306, postgresql: 5432, mongodb: 27017, redis: 6379, memcached: 11211,
-            mail_smtp: 1025, mail_ui: 8025, meilisearch: 7700, php_base: 9100,
+            mail_smtp: 1025, mail_ui: 8025, meilisearch: 7700, s3: 8333, php_base: 9100,
         }
     }
 }
@@ -184,6 +188,7 @@ impl Default for Config {
             menus: Menus::default(),
             notify: Notify::default(),
             slow_query: 100,
+            db_tool: String::new(),
             ports: Ports::default(),
             php_workers: 4,
             db_password: String::new(),
@@ -229,7 +234,7 @@ impl Config {
     /// Same servers, only the interface differs: nothing has to restart.
     pub fn same_servers(&self, other: &Self) -> bool {
         let plain = |c: &Self| Self {
-            language: String::new(), theme: String::new(), zoom: 0, slow_query: 0, laragon_hidden: false, hotkey: String::new(), menus: Menus::default(), notify: Notify::default(),
+            language: String::new(), theme: String::new(), zoom: 0, slow_query: 0, db_tool: String::new(), laragon_hidden: false, hotkey: String::new(), menus: Menus::default(), notify: Notify::default(),
             start_services_on_launch: false, start_minimized: false, check_updates: false, stop_on_exit: false, minimize_to_tray: false, ..c.clone()
         };
         plain(self) == plain(other)

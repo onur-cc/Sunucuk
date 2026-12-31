@@ -1,10 +1,11 @@
-//! Installs Xdebug and phpredis builds that match a PHP exactly: version, thread safety and compiler.
+//! Installs Xdebug, phpredis and other PECL builds that match a PHP exactly: version, thread safety and compiler.
 use crate::{config::Config, download::{self, Progress, text}, i18n::t, packages::{Package, version_key}, paths::Paths, php, win};
 use anyhow::{Context, Result, bail};
 use regex::Regex;
 use std::{fs, os::windows::process::CommandExt, process::Command};
 
-pub const ADDONS: &[(&str, &str)] = &[("xdebug", "Xdebug"), ("redis", "phpredis")];
+pub const ADDONS: &[(&str, &str)] = &[("xdebug", "Xdebug"), ("redis", "phpredis"), ("imagick", "Imagick"), ("mongodb", "MongoDB"), ("apcu", "APCu"),
+    ("memcached", "Memcached"), ("pcov", "PCOV"), ("pdo_sqlsrv", "PDO SQL Server"), ("sqlsrv", "SQL Server")];
 
 #[derive(Debug, PartialEq)]
 pub struct Build { pub minor: String, pub ts: &'static str }
@@ -29,13 +30,13 @@ pub fn locate(name: &str, b: &Build) -> Result<Source> {
     if name == "xdebug" {
         return find_xdebug(&text("https://xdebug.org/download")?, b).with_context(none);
     }
-    const BASE: &str = "https://downloads.php.net/~windows/pecl/releases/redis/";
-    let mut versions: Vec<String> = Regex::new(r#"href="([\d.]+)/""#)?.captures_iter(&text(BASE)?).map(|c| c[1].to_string()).collect();
+    let base = format!("https://downloads.php.net/~windows/pecl/releases/{name}/");
+    let mut versions: Vec<String> = Regex::new(r#"href="([\d.]+)/""#)?.captures_iter(&text(&base)?).map(|c| c[1].to_string()).collect();
     versions.sort_by_key(|v| std::cmp::Reverse(version_key(v)));
-    for v in versions.into_iter().take(3) {
-        let re = Regex::new(&format!(r"php_redis-{}-{}-{}-v[sc]\d+-x64\.zip", regex::escape(&v), regex::escape(&b.minor), b.ts))?;
-        if let Some(m) = re.find(&text(&format!("{BASE}{v}/"))?) {
-            return Ok(Source { url: format!("{BASE}{v}/{}", m.as_str()), version: v, sha256: None });
+    for v in versions.into_iter().take(6) {
+        let re = Regex::new(&format!(r"php_{name}-{}-{}-{}-v[sc]\d+-x64\.zip", regex::escape(&v), regex::escape(&b.minor), b.ts))?;
+        if let Some(m) = re.find(&text(&format!("{base}{v}/"))?) {
+            return Ok(Source { url: format!("{base}{v}/{}", m.as_str()), version: v, sha256: None });
         }
     }
     bail!(none())
@@ -56,11 +57,15 @@ pub fn install(paths: &Paths, cfg: &Config, pkg: &Package, name: &str, prog: &Pr
         let new = tmp.join("z").join(&dll);
         // Try it before it goes into php.ini: a build that does not load would print warnings on every request.
         let key = if name == "xdebug" { "zend_extension" } else { "extension" };
-        let o = Command::new(php::exe(pkg)).args(["-n", "-d", &format!("{key}={}", win::ascii_path(&new).display()), "-r", &format!("echo extension_loaded('{name}') ? 'loaded' : 'no';")])
+        let o = Command::new(php::exe(pkg)).env("PATH", php::with_path(&[tmp.join("z")])).args(["-n", "-d", &format!("{key}={}", win::ascii_path(&new).display()), "-r", &format!("echo extension_loaded('{name}') ? 'loaded' : 'no';")])
             .creation_flags(win::NO_WINDOW).output()?;
         let out = String::from_utf8_lossy(&o.stdout).into_owned();
         if !out.ends_with("loaded") { bail!("{dll}: {}\n{}", t("bu PHP ile yüklenemedi", "does not load with this PHP"), out.trim()); }
-        fs::copy(&new, dir.join(&dll))?;
+        // Some bring DLLs of their own, Imagick more than three hundred. They go next to the add-on; one in use that is already there stays.
+        for e in fs::read_dir(tmp.join("z"))?.flatten().filter(|e| e.path().extension().is_some_and(|x| x.eq_ignore_ascii_case("dll"))) {
+            let to = dir.join(e.file_name());
+            if let Err(why) = fs::copy(e.path(), &to) && fs::read(&to).ok() != fs::read(e.path()).ok() { return Err(why).with_context(|| to.display().to_string()); }
+        }
         Ok(())
     })();
     let _ = fs::remove_dir_all(&tmp);
@@ -87,7 +92,7 @@ mod tests {
     fn live_listings_have_builds_for_current_php() {
         for (minor, ts) in [("8.3", "ts"), ("8.4", "nts"), ("8.5", "ts")] {
             for (id, _) in ADDONS {
-                let s = locate(id, &Build { minor: minor.into(), ts }).unwrap();
+                let s = locate(id, &Build { minor: minor.into(), ts }).unwrap_or_else(|e| panic!("{id} {minor} {ts}: {e:#}"));
                 println!("{id} {minor} {ts}: {} sha256:{}", s.url, s.sha256.is_some());
             }
         }

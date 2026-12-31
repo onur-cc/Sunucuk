@@ -7,7 +7,7 @@ use winreg::{RegKey, enums::*};
 /// Folders of the selected versions, in PATH order.
 pub fn tool_dirs(app: &App) -> Vec<PathBuf> {
     let mut v = vec![app.paths.shims()];
-    for (kind, sub) in [("php", ""), ("nodejs", ""), ("python", ""), ("python", "Scripts"), ("git", "cmd"), ("mysql", "bin"),
+    for (kind, sub) in [("php", ""), ("nodejs", ""), ("bun", ""), ("deno", ""), ("symfony", ""), ("python", ""), ("python", "Scripts"), ("git", "cmd"), ("mysql", "bin"),
         ("mariadb", "bin"), ("postgresql", "bin"), ("mongodb", "bin"), ("redis", ""), ("apache", "bin"), ("nginx", ""), ("ngrok", ""), ("cloudflared", "")] {
         if let Some(p) = packages::active(&app.packages, &app.config, kind) {
             v.push(if sub.is_empty() { p.dir.clone() } else { p.dir.join(sub) });
@@ -22,7 +22,8 @@ pub fn vars(app: &App) -> Vec<(String, OsString)> {
 
 /// Same, with a specific PHP first on PATH.
 pub fn vars_for(app: &App, php: Option<&packages::Package>) -> Vec<(String, OsString)> {
-    let mut dirs: Vec<PathBuf> = php.map(|p| p.dir.clone()).into_iter().chain(tool_dirs(app)).collect();
+    // The add-on folder too: Windows looks for the DLLs an add-on brought along on PATH.
+    let mut dirs: Vec<PathBuf> = php.map(|p| [p.dir.clone(), php::addon_dir(&app.paths, p)]).into_iter().flatten().chain(tool_dirs(app)).collect();
     for d in &mut dirs { *d = win::ascii_path(d); }
     dirs.extend(std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default()));
     let mut v = vec![("PATH".to_string(), std::env::join_paths(dirs.iter().filter(|d| !d.to_string_lossy().contains('"'))).unwrap_or_default())];
@@ -107,6 +108,7 @@ pub fn write_shims(app: &App) -> Result<()> {
         // Through snc, so php and composer use the version chosen for the project you are in.
         want.push(("php".into(), format!("@\"{at}\" php %*\r\n")));
         if act("composer").is_some() { want.push(("composer".into(), format!("@\"{at}\" composer %*\r\n"))); }
+        if act("wpcli").is_some() { want.push(("wp".into(), format!("@\"{at}\" wp %*\r\n"))); }
     } else if let Some(p) = act("php") {
         let run = format!("@echo off\r\nset \"PHPRC={}\"\r\n\"{}\"", php::ini_arg(&app.paths, p).display(), in_cmd(&app.paths, &php::exe(p)));
         want.push(("php".into(), format!("{run} %*\r\n")));
@@ -116,7 +118,7 @@ pub fn write_shims(app: &App) -> Result<()> {
     }
     for (kind, tools) in [
         ("nodejs", &["node.exe", "npm.cmd", "npx.cmd"][..]), ("python", &["python.exe"]), ("git", &["cmd/git.exe"]),
-        ("mysql", &["bin/mysql.exe", "bin/mysqldump.exe"]), ("mariadb", &["bin/mariadb.exe", "bin/mariadb-dump.exe"]),
+        ("bun", &["bun.exe"]), ("deno", &["deno.exe"]), ("symfony", &["symfony.exe"]), ("mysql", &["bin/mysql.exe", "bin/mysqldump.exe"]), ("mariadb", &["bin/mariadb.exe", "bin/mariadb-dump.exe"]),
         ("postgresql", &["bin/psql.exe", "bin/pg_dump.exe"]), ("redis", &["redis-cli.exe"]),
         ("cloudflared", &["cloudflared.exe"]), ("ngrok", &["ngrok.exe"]),
     ] {
@@ -130,7 +132,7 @@ pub fn write_shims(app: &App) -> Result<()> {
     for e in std::fs::read_dir(&dir)?.flatten() {
         let n = e.file_name().to_string_lossy().into_owned();
         if let Some(stem) = n.strip_suffix(".cmd") && !want.iter().any(|w| w.0 == stem)
-            && ["snc", "php", "composer", "node", "npm", "npx", "python", "git", "mysql", "mysqldump", "mariadb", "mariadb-dump", "psql", "pg_dump", "redis-cli", "cloudflared", "ngrok"].contains(&stem) {
+            && ["snc", "php", "composer", "wp", "symfony", "bun", "deno", "node", "npm", "npx", "python", "git", "mysql", "mysqldump", "mariadb", "mariadb-dump", "psql", "pg_dump", "redis-cli", "cloudflared", "ngrok"].contains(&stem) {
             let _ = std::fs::remove_file(e.path());
         }
     }

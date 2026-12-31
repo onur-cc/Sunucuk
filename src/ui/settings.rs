@@ -419,7 +419,7 @@ impl Ui {
                 ui.add_space(4.0);
                 let p = &mut c.ports;
                 let mut list = [("HTTP", &mut p.http), ("HTTPS", &mut p.https), ("MySQL / MariaDB", &mut p.mysql), ("PostgreSQL", &mut p.postgresql), ("MongoDB", &mut p.mongodb), ("Redis", &mut p.redis),
-                    ("Memcached", &mut p.memcached), ("SMTP", &mut p.mail_smtp), (t("E-posta arayüzü", "Mail UI"), &mut p.mail_ui), ("Meilisearch", &mut p.meilisearch)];
+                    ("Memcached", &mut p.memcached), ("SMTP", &mut p.mail_smtp), (t("E-posta arayüzü", "Mail UI"), &mut p.mail_ui), ("Meilisearch", &mut p.meilisearch), ("SeaweedFS (S3)", &mut p.s3)];
                 let all: Vec<u16> = list.iter().map(|x| *x.1).collect();
                 let per = ((ui.available_width() / 205.0) as usize).clamp(1, 4);
                 let w = (ui.available_width() - 18.0 * (per - 1) as f32) / per as f32;
@@ -463,7 +463,7 @@ impl Ui {
             return;
         }
         let p = &c.ports;
-        let mut all = vec![p.http, p.https, p.mysql, p.postgresql, p.mongodb, p.redis, p.memcached, p.mail_smtp, p.mail_ui, p.meilisearch];
+        let mut all = vec![p.http, p.https, p.mysql, p.postgresql, p.mongodb, p.redis, p.memcached, p.mail_smtp, p.mail_ui, p.meilisearch, p.s3];
         all.sort();
         if all.windows(2).any(|w| w[0] == w[1]) { self.error = Some(t("İki servis aynı portu kullanamaz", "Two services cannot share a port").into()); return; }
         self.apply_config(c.clone());

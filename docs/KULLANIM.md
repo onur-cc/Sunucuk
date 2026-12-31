@@ -32,7 +32,10 @@ Terminalde `php`, `composer` ve `snc artisan` bulunduğunuz projenin PHP sürüm
 | Web | Apache, Nginx, otomatik sanal sunucular, HTTPS (yerel sertifika otoritesi), uygulamaya yönlendirme (Node, Python…) |
 | PHP | Yan yana birden çok sürüm, site başına sürüm, eklenti ve php.ini yönetimi |
 | Veritabanı | MySQL, MariaDB, PostgreSQL, MongoDB, Redis, Memcached, Meilisearch; oluşturma, yedekleme, geri yükleme, içe aktarma, parola. Var olan bir veritabanının üzerine yazmadan önce sorar ve yedeğini alır |
-| Araçlar | Node.js, Python, Composer, Git, HeidiSQL, Adminer, Mailpit (e-posta yakalama) |
+| Veritabanı yönetimi | phpMyAdmin, Adminer, HeidiSQL, DbGate, DBeaver, MongoDB Compass. Birden çoğu kuruluysa Veritabanı sayfasındaki düğmenin yanındaki oktan seçersiniz, seçiminiz hatırlanır. Another Redis Desktop Manager ve DB Browser for SQLite Paketler sayfasından açılır |
+| Dosya deposu | SeaweedFS bu bilgisayarda S3 gibi çalışır (port 8333, anahtar `sunucuk`, gizli anahtar `sunucuk-secret`). Projede `league/flysystem-aws-s3-v3` varsa ".env eşitle" adresi ve anahtarı yazar; gerçek bir hesabın anahtarına dokunmaz. Bucket ilk yüklemede kendiliğinden oluşur |
+| PHP eklentileri | Xdebug, phpredis, Imagick, MongoDB, APCu, Memcached, PCOV, SQL Server. SQL Server için Microsoft'un ODBC sürücüsü de gerekir |
+| Araçlar | Node.js, Bun, Deno, Python, Composer, Git, WP-CLI (`wp`), Symfony CLI (`symfony`), Mailpit (e-posta yakalama) |
 | Hızlı proje | Laravel ve başlangıç kitleri, WordPress, Symfony, CodeIgniter, CakePHP, Drupal, Slim, Vite, Next.js, Git; `etc/quickapps.toml` ile genişler |
 | Sürüm seçimi | Yeni proje en güncel sürümle açılır; Laravel, WordPress, Symfony, Drupal, Vite, Next.js gibi şablonlarda eski sürüm de seçilebilir. Sürüme uygun PHP kendiliğinden ayarlanır, kurulu değilse indirilir. `snc versions Laravel`, `snc new Laravel blog --version=12`. Composer, güvenlik açığı bilinen eski sürümleri (ör. Laravel 11 ve öncesi) kurmaz; pencerede izin verilirse ya da `--insecure` yazılırsa kurulur |
 | Yedekten proje | Eski projenin klasörü ya da `.zip`, `.tar.gz`, `.7z`, `.rar` arşivi: tür, sürüm, gereken PHP ve `.sql` / `.sql.gz` dökümü tanınır. Döküm her zaman yeni bir veritabanına girer, `.env` ya da `wp-config.php` yerele uyarlanır; canlı veritabanı ve e-posta sunucusu bağlantısı kesilir. Yedeğe dokunulmaz. `snc restore yedek.zip` yalnızca bakar, `snc restore yedek.zip blog` projeyi oluşturur |
@@ -67,7 +70,7 @@ Terminalde `php`, `composer` ve `snc artisan` bulunduğunuz projenin PHP sürüm
 ## Güvenlik
 
 - Servisler yalnızca `127.0.0.1` / `::1` üzerinde dinler. Ağ erişimi Ayarlar'dan ayrıca açılır.
-- Paketler projelerin kendi sitelerinden HTTPS ile iner. Yayıncı SHA-256 veriyorsa doğrulanır; Apache, Nginx, MySQL, PostgreSQL, Python, ngrok ve phpredis için Sunucuk yalnızca HTTPS'e güvenir.
+- Paketler projelerin kendi sitelerinden HTTPS ile iner. Yayıncı SHA-256 veriyorsa doğrulanır; Apache, Nginx, MySQL, PostgreSQL, Python, ngrok, DB Browser for SQLite ve Xdebug dışındaki PHP eklentileri için Sunucuk yalnızca HTTPS'e güvenir.
 - Bulut yedeklerinin şifresi ve hizmet anahtarları `etc/backup.secret` içinde, Windows hesabınıza kilitli durur. **Yedek şifresi kaybolursa yedekler açılamaz; Sunucuk da açamaz.** Şifreyi bu bilgisayarın dışında bir yerde saklayın.
 - Yerel sertifika otoritesinin anahtarı (`etc/ssl/sunucuk-ca.key`) bu bilgisayara özeldir. Paylaşmayın.
 - Yerel geliştirme içindir, canlı sunucuda kullanmayın.

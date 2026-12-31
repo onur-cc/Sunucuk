@@ -33,7 +33,7 @@ const LIMITS: &[(&str, &str, &str)] = &[("upload_max_filesize", ico::SLIDERS, "2
     ("memory_limit", ico::RAM, "128M"), ("display_errors", ico::BUG, "1"), ("date.timezone", ico::GLOBE, "UTC")];
 
 /// Shown first as tiles, as far as this PHP has them.
-const FIRST: &[&str] = &["xdebug", "imagick", "intl", "redis", "gd", "opcache", "curl", "mbstring", "pdo_mysql", "zip", "sodium", "fileinfo", "soap", "pdo_pgsql", "pdo_sqlite"];
+const FIRST: &[&str] = &["xdebug", "imagick", "intl", "redis", "mongodb", "apcu", "gd", "opcache", "curl", "mbstring", "pdo_mysql", "zip", "sodium", "fileinfo", "soap", "pdo_pgsql", "pdo_sqlite", "memcached", "pcov", "pdo_sqlsrv", "sqlsrv"];
 
 fn about(ext: &str) -> (&'static str, &'static str) {
     match ext {
@@ -44,6 +44,12 @@ fn about(ext: &str) -> (&'static str, &'static str) {
         "intl" => (ico::GLOBE, t("Uluslararasılaştırma (ICU)", "Internationalisation (ICU)")),
         "gettext" => (ico::GLOBE, t("Çeviri dosyaları", "Translation files")),
         "redis" => (ico::LAYERS, t("Redis desteği", "Redis client")),
+        "mongodb" => (ico::DB, t("MongoDB sürücüsü", "MongoDB driver")),
+        "apcu" => (ico::BOLT, t("Bellekte veri önbelleği", "Data cache in memory")),
+        "memcached" => (ico::LAYERS, t("Memcached desteği", "Memcached client")),
+        "pcov" => (ico::BUG, t("Test kapsamı ölçümü", "Test coverage")),
+        "pdo_sqlsrv" => (ico::DB, t("PDO ile SQL Server", "SQL Server through PDO")),
+        "sqlsrv" => (ico::DB, t("SQL Server sürücüsü", "SQL Server driver")),
         "opcache" => (ico::BOLT, t("Performans önbelleği", "Bytecode cache")),
         "curl" => (ico::LINK, t("HTTP istekleri", "HTTP requests")),
         "mbstring" => (ico::TAG, t("Çok baytlı metin (UTF-8)", "Multibyte text (UTF-8)")),
@@ -474,6 +480,8 @@ impl Ui {
         let tip = match ext {
             "xdebug" => t("Adım adım hata ayıklama; yalnızca IDE istediğinde devreye girer (port 9003)", "Step debugging; only starts when your IDE asks (port 9003)"),
             "redis" => t("phpredis: Laravel'in varsayılan Redis istemcisi", "phpredis: Laravel's default Redis client"),
+            "pdo_sqlsrv" | "sqlsrv" => t("Microsoft'un ODBC Driver for SQL Server programı da kurulu olmalı", "Also needs Microsoft's ODBC Driver for SQL Server"),
+            "pcov" => t("PHPUnit ve Pest ile test kapsamı; Xdebug'dan hızlıdır", "Test coverage with PHPUnit and Pest; faster than Xdebug"),
             _ if builtin(p, &i.have, ext) => t("PHP 8.5'ten beri PHP'nin içinde; anahtar opcache.enable ayarını değiştirir", "Part of PHP itself since 8.5; the switch changes opcache.enable"),
             _ => text,
         };

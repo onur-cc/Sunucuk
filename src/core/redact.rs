@@ -31,7 +31,7 @@ pub const WWW: &str = "[www]";
 const PLAIN: &[&str] = &["admin", "administrator", "alert", "api", "app", "array", "auto", "bin", "bool", "client", "cookie", "critical", "daily", "data", "database", "debug", "default", "demo", "development", "dev", "emergency", "error", "etc", "false", "file", "guest",
     "home", "http", "https", "index", "info", "laravel", "lax", "local", "localhost", "log", "logs", "main", "memcached", "meilisearch", "mailpit", "mongodb", "mariadb", "mysql", "new", "nginx", "apache", "none", "null", "off", "old", "pgsql", "php", "phpredis", "postgres", "postgresql",
     "predis", "production", "public", "pusher", "redis", "reverb", "root", "server", "session", "single", "site", "smtp", "sqlite", "stack", "staging", "storage", "strict", "sunucuk", "sync", "system", "test", "testing", "tls", "ssl", "tmp", "true", "user", "users", "utf8", "utf8mb4", "utf8mb4_unicode_ci",
-    "utf8mb4_0900_ai_ci", "vendor", "vite", "warning", "web", "windows", "www", "yes", "no", "nodejs", "node", "python", "composer", "git", "adminer", "heidisql", "ngrok", "cloudflared", "europe/istanbul", "utc", "null://null", "en_us", "tr_tr"];
+    "utf8mb4_0900_ai_ci", "vendor", "vite", "warning", "web", "windows", "www", "yes", "no", "nodejs", "node", "python", "composer", "git", "adminer", "heidisql", "phpmyadmin", "seaweedfs", "dbgate", "dbeaver", "compass", "sqlitebrowser", "bun", "deno", "symfony", "wpcli", "s3", "ngrok", "cloudflared", "europe/istanbul", "utc", "null://null", "en_us", "tr_tr"];
 
 pub fn is_plain(word: &str) -> bool { let w = fold(word); PLAIN.contains(&w.as_str()) }
 
@@ -176,7 +176,7 @@ fn noisy(s: &str) -> bool {
 /// Hosts whose addresses are public downloads and pages.
 fn public_host(h: &str) -> bool {
     ["php.net", "nginx.org", "apachelounge.com", "apache.org", "mysql.com", "mariadb.org", "mariadb.com", "postgresql.org", "enterprisedb.com", "mongodb.com", "mongodb.org", "redis.io", "nodejs.org", "python.org", "getcomposer.org", "packagist.org", "adminer.org", "heidisql.com", "ngrok.com", "xdebug.org", "laravel.com",
-        "wordpress.org", "npmjs.org", "npmjs.com", "meilisearch.com", "git-scm.com", "microsoft.com", "rust-lang.org", "github.com", "githubusercontent.com"].iter().any(|p| h == *p || h.ends_with(&format!(".{p}")))
+        "phpmyadmin.net", "dbgate.org", "dbeaver.io", "sqlitebrowser.org", "bun.sh", "deno.com", "wp-cli.org", "symfony.com", "wordpress.org", "npmjs.org", "npmjs.com", "meilisearch.com", "git-scm.com", "microsoft.com", "rust-lang.org", "github.com", "githubusercontent.com"].iter().any(|p| h == *p || h.ends_with(&format!(".{p}")))
 }
 
 fn local_host(h: &str) -> bool { h == "localhost" || h.starts_with("127.") || h == "0.0.0.0" || h == "[::1]" || h == "::1" }

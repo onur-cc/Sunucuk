@@ -113,9 +113,11 @@ Web server, PHP, database and Laravel logs run in one list. A line of a stack tr
 | Area | Choices |
 |---|---|
 | **Web** | Apache or Nginx, automatic virtual hosts, HTTPS, proxying to Node and Python apps |
-| **PHP** | Several versions side by side, extensions, Xdebug, phpredis |
+| **PHP** | Several versions side by side, Xdebug, phpredis, Imagick, MongoDB and more extensions |
 | **Databases** | MySQL, MariaDB, PostgreSQL, MongoDB, Redis, Memcached, Meilisearch |
-| **Tools** | Composer, Node.js, Python, Git, Adminer, HeidiSQL, Mailpit |
+| **File storage** | SeaweedFS: S3 on your own computer, for trying file uploads in Laravel |
+| **Database managers** | phpMyAdmin, Adminer, HeidiSQL, DbGate, DBeaver, MongoDB Compass, Another Redis Desktop Manager, DB Browser for SQLite |
+| **Tools** | Composer, Node.js, Bun, Deno, Python, Git, WP-CLI, Symfony CLI, Mailpit |
 | **New project** | Laravel with the React, Vue and Livewire kits, WordPress, Symfony, CodeIgniter, CakePHP, Drupal, Slim, Vite, Next.js |
 | **Project from a backup** | From an old folder or a `.zip`, `.tar.gz`, `.7z` or `.rar`, with its `.sql` dump |
 | **Sharing** | A temporary public address through Cloudflared or ngrok |

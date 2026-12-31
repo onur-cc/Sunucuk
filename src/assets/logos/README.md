@@ -4,8 +4,8 @@ Bu logolar yalnızca hangi servisin gösterildiğini belirtmek için kullanılı
 
 Dosyaların alındığı yerler:
 
-- [Devicon](https://github.com/devicons/devicon) (MIT, © 2015 konpa): apache, cloudflared, composer, git, laravel, mariadb, mongodb, mysql, nodejs, php, postgresql, python, redis
+- [Devicon](https://github.com/devicons/devicon) (MIT, © 2015 konpa): apache, bun, cloudflared, composer, dbeaver, deno, git, laravel, mariadb, mongodb, mysql, nodejs, php, postgresql, python, redis, sqlitebrowser, symfony
 - [gilbarbara/logos](https://github.com/gilbarbara/logos) (CC0): meilisearch, memcached
-- [Simple Icons](https://github.com/simple-icons/simple-icons) (CC0): adminer, nginx, ngrok
+- [Simple Icons](https://github.com/simple-icons/simple-icons) (CC0): adminer, nginx, ngrok, phpmyadmin
 - Sunucuk için elle çizildi: react (Meta Platforms, Inc.), wordpress (WordPress Foundation) ve vscode (Microsoft); parantez içindekiler marka sahipleridir
 - [Mailpit](https://github.com/axllent/mailpit) (MIT, © Ralph Slooten): mailpit

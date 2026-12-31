@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.1.0, 31 December 2026
+
+### New packages
+
+- **phpMyAdmin** for MySQL and MariaDB. It opens in the browser without a password, on this computer only.
+- **DbGate, DBeaver, MongoDB Compass, Another Redis Desktop Manager** and **DB Browser for SQLite**. The Database page remembers which manager you like to use.
+- **SeaweedFS**: S3 on your own computer, for trying file uploads in Laravel. Syncing `.env` fills in its address and keys; keys of a real account are left alone.
+- **WP-CLI** (`wp`) and **Symfony CLI** (`symfony`), which use the PHP version of the project you are in.
+- **Bun** and **Deno** next to Node.js.
+- **PHP extensions**: Imagick, MongoDB, APCu, Memcached, PCOV and SQL Server, besides Xdebug and phpredis.
+
+None of them is part of the starter bundle; install what you need from the Packages page.
+
+### Fixed
+
+- Adminer installed while the web server was running could not be opened until a restart.
+- Adminer now only answers at `localhost`, so a page on the internet cannot reach it under another name.
+
 ## 1.0.0, 31 December 2026
 
 First public version. Sunucuk is a free, portable local development environment for Laravel and PHP on Windows. It has been tried on few computers so far, so keep a separate backup of projects that matter.

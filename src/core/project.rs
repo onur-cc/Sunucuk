@@ -1,11 +1,11 @@
 //! The project file `snc.toml`: what a project needs, kept next to its code. `snc up` reads it and gets the project running.
 //! It comes from other people's repositories, so every value is checked and none of them can name a program or a path outside.
 use crate::{app::{App, OPTIONAL}, catalog, download::{self, Progress}, env, i18n::t, import, laravel::{self, Fix, Log, env_get}, need::{self, Need}, packages::{self, Package, version_key}, php, phpext, quickapp,
-    sites::Site, updates, webconf, win};
+    sites::Site, updates, webconf};
 use anyhow::{Context, Result, bail};
 use regex::Regex;
 use serde::{Deserialize, Serialize};
-use std::{fs, os::windows::process::CommandExt, path::{Component, Path}, process::Command, sync::Arc};
+use std::{fs, path::{Component, Path}, sync::Arc};
 
 pub const FILE: &str = "snc.toml";
 const KEYS: [&str; 7] = ["php", "node", "https", "root", "extensions", "services", "workers"];
@@ -120,6 +120,7 @@ pub fn describe(app: &App, site: &Site) -> Project {
     if redis { services.push("redis".into()); }
     if get("MAIL_MAILER") == "smtp" && laravel::is_local(&get("MAIL_HOST")) { services.push("mailpit".into()); }
     if get("SCOUT_DRIVER") == "meilisearch" { services.push("meilisearch".into()); }
+    if get("FILESYSTEM_DISK") == "s3" && laravel::local_s3(&get("AWS_ENDPOINT")) { services.push("seaweedfs".into()); }
     let pkg = webconf::site_php(app, Some(site)).filter(|_| runs_php(site));
     let mut extensions = vec![];
     if let Some(p) = pkg {
@@ -195,7 +196,7 @@ pub struct Plan { pub steps: Vec<Step>, pub notes: Vec<String> }
 /// Modules this PHP loads with its php.ini.
 fn modules(app: &App, pkg: &Package) -> Vec<String> {
     if php::ensure_ini(&app.paths, &app.config, pkg).is_err() { return vec![]; }
-    let o = Command::new(php::exe(pkg)).arg("-c").arg(php::ini_arg(&app.paths, pkg)).arg("-m").creation_flags(win::NO_WINDOW).output();
+    let o = php::command(&app.paths, pkg).arg("-c").arg(php::ini_arg(&app.paths, pkg)).arg("-m").output();
     o.map(|o| String::from_utf8_lossy(&o.stdout).lines().map(|l| l.trim().to_lowercase()).collect()).unwrap_or_default()
 }
 

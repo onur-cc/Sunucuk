@@ -37,7 +37,7 @@ const HELP: &str = "snc <command>
   new <app> <name> [url] create a project (see etc/quickapps.toml); Laravel also takes --sql and --no-npm.
                          --insecure: also an old version whose packages have known security holes
   db list | create <name> | backup | import <name> <file.sql> | password <new>
-  php | composer | artisan <args...>   run with the PHP version of the project you are in
+  php | composer | artisan | wp <args...>   run with the PHP version of the project you are in
   check [site]           look for problems in a Laravel project
   fix [site]             fix them (.env is backed up first)
   git [site]             changed files of a project, its branch, and what should not be committed
@@ -46,7 +46,8 @@ const HELP: &str = "snc <command>
   watch                  whether a Laravel site is being watched; changes nothing
   watch <site>           print its requests, queries, errors, mails and jobs as they happen; Ctrl+C ends it
   workers                Laravel workers: queue, scheduler, Vite, Reverb; use the ids with start and stop
-  ext <xdebug|redis> [ver]  install a PHP add-on for the selected PHP, or for another installed version
+  ext <name> [ver]       install a PHP add-on for the selected PHP, or for another installed version:
+                         xdebug, redis, imagick, mongodb, apcu, memcached, pcov, pdo_sqlsrv, sqlsrv
   ca trust | untrust     add or remove the local HTTPS certificate authority
   report                 what a problem report would hold; changes nothing and sends nothing. --show prints all of it
   report <file.txt>      write it without passwords, addresses and names; --with=<part>, --without=<part>, --names, --sql
@@ -494,8 +495,9 @@ fn run() -> Result<()> {
             app.pin(k);
             app.config.save(&app.paths)?;
             println!("{}", download::install(&app.paths, r, &Arc::default())?.display());
+            app.installed(k, &say)?;
         }
-        ["import", k, zip] => { app.pin(k); app.config.save(&app.paths)?; println!("{}", download::import_zip(&app.paths, k, Path::new(zip))?.display()) }
+        ["import", k, zip] => { app.pin(k); app.config.save(&app.paths)?; println!("{}", download::import_zip(&app.paths, k, Path::new(zip))?.display()); app.installed(k, &say)? }
         ["updates"] => {
             let list = updates::find(&app.packages, &updates::fetch(updates::kinds(&app.packages)));
             for u in &list { println!("{:<11} {:<12} {} {}", if u.new_series { "new series" } else { "update" }, u.title(), u.from, format!("-> {}", u.to)); }
@@ -602,6 +604,12 @@ fn run() -> Result<()> {
         ["php", ..] => { let mut c = php_here(&app)?; c.args(&args[1..]); exit_with(c)? }
         ["composer", ..] => {
             let phar = app.active("composer").context("Composer is not installed")?;
+            let mut c = php_here(&app)?;
+            c.arg(&phar.exe).args(&args[1..]);
+            exit_with(c)?
+        }
+        ["wp", ..] => {
+            let phar = app.active("wpcli").context("WP-CLI is not installed")?;
             let mut c = php_here(&app)?;
             c.arg(&phar.exe).args(&args[1..]);
             exit_with(c)?

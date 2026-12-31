@@ -70,6 +70,7 @@ fn about_kind(id: &str) -> &'static str {
         "redis" | "memcached" => t("Önbellek sunucusu", "Cache server"),
         "mailpit" => t("E-posta yakalayıcı", "Mail catcher"),
         "meilisearch" => t("Arama motoru", "Search engine"),
+        "seaweedfs" => t("Dosya deposu (S3)", "File storage (S3)"),
         "lara" => t("Laravel işçisi", "Laravel worker"),
         _ => t("Procfile programı", "Procfile program"),
     }
@@ -502,6 +503,7 @@ impl Ui {
                 kit::copy_field(ui, ico::FOLDER, &f.display().to_string());
                 note = match kind.as_str() {
                     "nginx" | "apache" => t("Sunucuk bu dosyayı yeniden yazar. Kendi ayarlarınızı yanındaki custom.conf dosyasına koyun.", "Sunucuk rewrites this file. Put your own settings in custom.conf next to it."),
+                    "seaweedfs" => t("Bağlantı anahtarları bu dosyada: anahtar sunucuk, gizli anahtar sunucuk-secret.", "The keys are in this file: access key sunucuk, secret key sunucuk-secret."),
                     "mysql" | "mariadb" => t("Kendi ayarlarınızı dosyadaki işaret satırının altına yazın.", "Put your own settings below the marker line in the file."),
                     _ => "",
                 };
@@ -522,6 +524,7 @@ impl Ui {
                 }
                 match kind.as_str() {
                     "nginx" | "apache" if up => if kit::link(ui, Mark::Icon(ico::GLOBE, ink), t("Tarayıcıda aç", "Open in browser"), true).clicked() { win::shell_open(self.local_home()); },
+                    "seaweedfs" if up => if kit::link(ui, Mark::Icon(ico::FOLDER, ink), t("Dosyalara göz at", "Browse the files"), true).clicked() { win::shell_open(format!("http://127.0.0.1:{}/buckets/", self.app.config.ports.s3.saturating_add(3))); },
                     "mailpit" if up => if kit::link(ui, Mark::Icon(ico::MAIL, ink), t("Gelen e-postalar", "Mail inbox"), true).clicked() { self.run("mail"); },
                     "mysql" | "mariadb" | "postgresql" if up => if kit::link(ui, Mark::Icon(ico::DB, ink), t("Veritabanı aracı", "Database tool"), true).clicked() { self.open_db_tool(); },
                     "lara" => if kit::link(ui, Mark::Logo("laravel"), t("Laravel sayfasında aç", "Open on the Laravel page"), false).clicked() && let Some((s, _)) = self.worker_of(&l.id) { self.lara.select(&s); self.open_page(Page::Laravel); },

@@ -64,6 +64,31 @@ fn login(kind: &str, a: &App) -> (&'static str, u16) {
     match kind { "postgresql" => ("postgres", p.postgresql), "mongodb" => ("", p.mongodb), _ => ("root", p.mysql) }
 }
 
+/// Programs that manage databases and the servers each one can open, in the order they are offered.
+const DB_TOOLS: &[(&str, &[&str])] = &[("phpmyadmin", &["mysql", "mariadb"]), ("adminer", &["mysql", "mariadb", "postgresql"]), ("heidisql", &["mysql", "mariadb", "postgresql"]),
+    ("compass", &["mongodb"]), ("dbgate", &["mysql", "mariadb", "postgresql", "mongodb"]), ("dbeaver", &["mysql", "mariadb", "postgresql"])];
+
+fn open_text(tool: &str) -> &'static str {
+    match tool {
+        "phpmyadmin" => t("phpMyAdmin'i Aç", "Open phpMyAdmin"),
+        "adminer" => t("Adminer'i Aç", "Open Adminer"),
+        "heidisql" => t("HeidiSQL'i Aç", "Open HeidiSQL"),
+        "compass" => t("Compass'ı Aç", "Open Compass"),
+        "dbgate" => t("DbGate'i Aç", "Open DbGate"),
+        _ => t("DBeaver'ı Aç", "Open DBeaver"),
+    }
+}
+
+/// A connection for DBeaver's command line. The password stays out of it: every program can read command lines.
+fn dbeaver_connection(kind: &'static str, user: &str, port: u16, db: &str) -> String {
+    let driver = match kind { "postgresql" => "postgresql", "mariadb" => "mariadb", _ => "mysql8" };
+    let mut s = format!("driver={driver}|name=Sunucuk {}|host=127.0.0.1|port={port}|user={user}|create=true|save=true|connect=true", title_of(kind));
+    if !db.is_empty() && !db.contains('|') { s += &format!("|database={db}"); }
+    // MySQL 8 and later only hand out their key when asked.
+    if driver == "mysql8" { s += "|prop.allowPublicKeyRetrieval=true"; }
+    s
+}
+
 fn encode(s: &str) -> String { s.bytes().map(|b| if b.is_ascii_alphanumeric() || b"-_.~".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") }).collect() }
 
 fn address(a: &App, kind: &str, db: &str, password: &str) -> String {
@@ -176,9 +201,38 @@ impl Ui {
 
     pub fn open_db_tool(&mut self) {
         let kind = db::current(&self.app).map_or("mysql", |p| p.kind);
-        if self.app.active("heidisql").is_some() { self.open_heidi(kind); }
-        else if self.app.active("adminer").is_some() { self.open_adminer(kind, ""); }
-        else { self.error = Some(t("Paketler'den HeidiSQL veya Adminer kurun.", "Install HeidiSQL or Adminer from Packages.").into()); }
+        match self.db_tools(kind).first() {
+            Some(tool) => self.open_tool(kind, tool, ""),
+            None => self.error = Some(t("Paketler'den phpMyAdmin, Adminer veya HeidiSQL kurun.", "Install phpMyAdmin, Adminer or HeidiSQL from Packages.").into()),
+        }
+    }
+
+    /// Installed programs that can open this kind of server; the one used last comes first.
+    fn db_tools(&self, kind: &str) -> Vec<&'static str> {
+        let mut v: Vec<&'static str> = DB_TOOLS.iter().filter(|x| x.1.contains(&kind) && self.app.active(x.0).is_some()).map(|x| x.0).collect();
+        v.sort_by_key(|x| *x != self.app.config.db_tool);
+        v
+    }
+
+    pub fn open_tool(&mut self, kind: &'static str, tool: &'static str, db: &str) {
+        let port = login(kind, &self.app).1;
+        match tool {
+            "adminer" => self.open_adminer(kind, db),
+            "heidisql" => self.open_heidi(kind),
+            "phpmyadmin" => {
+                let at = if db.is_empty() { String::new() } else { format!("index.php?route=/database/structure&db={}", encode(db)) };
+                self.open_page_of_server(&format!("phpmyadmin/{at}"));
+            }
+            // The others keep their own list of connections; these two take one along.
+            _ => if let Some(p) = self.app.active(tool) {
+                let mut cmd = std::process::Command::new(&p.exe);
+                cmd.current_dir(&p.dir);
+                if tool == "compass" { cmd.arg(format!("mongodb://127.0.0.1:{port}")); }
+                if tool == "dbeaver" { cmd.args(["-con", &dbeaver_connection(kind, login(kind, &self.app).0, port, db)]); }
+                let r = cmd.spawn().map(|_| ()).map_err(Into::into);
+                self.check(r);
+            }
+        }
     }
 
     fn open_heidi(&mut self, kind: &str) {
@@ -197,14 +251,36 @@ impl Ui {
         let (user, port) = login(kind, &self.app);
         let mut url = format!("{}adminer/?{}=127.0.0.1%3A{port}&username={user}", sites::url("localhost", &self.app.config), if kind == "postgresql" { "pgsql" } else { "server" });
         if !db.is_empty() { url += &format!("&db={}", encode(db)); }
+        self.open_url_of_server(url);
+    }
+
+    fn open_page_of_server(&mut self, path: &str) { self.open_url_of_server(format!("{}{path}", sites::url("localhost", &self.app.config))); }
+
+    fn open_url_of_server(&mut self, url: String) {
         if self.app.pid(&self.app.config.web_server).is_some() { win::shell_open(url); }
         else if self.busy.is_none() { self.open_after = Some(url); self.start_all(); }
     }
 
     fn tool_button(&mut self, ui: &mut egui::Ui, kind: &'static str, db: &str, strong: bool, up: bool) {
-        let (adminer, heidi) = (self.app.active("adminer").is_some(), self.app.active("heidisql").is_some());
-        let text = if adminer { t("Adminer'i Aç", "Open Adminer") } else if heidi { t("HeidiSQL'i Aç", "Open HeidiSQL") } else { t("Adminer kur", "Install Adminer") };
-        if act(ui, up || !(adminer || heidi), if adminer || heidi { ico::OPEN } else { ico::DOWNLOAD }, text, strong) { if adminer { self.open_adminer(kind, db); } else if heidi { self.open_heidi(kind); } else { self.open_page(Page::Packages); } }
+        let tools = self.db_tools(kind);
+        let Some(&first) = tools.first() else {
+            if act(ui, true, ico::DOWNLOAD, if kind == "mongodb" { t("Yönetim programı kur", "Install a manager") } else { t("Yönetim aracı kur", "Install a manager") }, strong) { self.open_page(Page::Packages); }
+            return;
+        };
+        if act(ui, up, ico::OPEN, open_text(first), strong) { self.open_tool(kind, first, db); }
+        if tools.len() < 2 { return; }
+        let b = icon_button(ui, ico::DOWN, "", false, vec2(32.0, 34.0)).on_hover_text(t("Başka programla aç", "Open with another program"));
+        egui::Popup::menu(&b).id(egui::Id::unique(("dbtool", kind, strong))).width(230.0).show(|ui| {
+            ui.set_width(230.0);
+            ui.spacing_mut().item_spacing.y = 1.0;
+            for tool in tools {
+                if menu_item(ui, ico::OPEN, open_text(tool), None, up) {
+                    // The next click on the button takes the same one.
+                    if self.app.config.db_tool != tool { self.app.config.db_tool = tool.into(); self.save(); }
+                    self.open_tool(kind, tool, db);
+                }
+            }
+        });
     }
 
     fn back_up(&mut self, kind: &'static str, dbs: Vec<String>) {
@@ -488,7 +564,7 @@ impl Ui {
         egui::Popup::menu(&b).id(egui::Id::unique(("dbmenu", kind, &d.name))).width(230.0).show(|ui| {
             ui.set_width(230.0);
             ui.spacing_mut().item_spacing.y = 1.0;
-            if self.app.active("adminer").is_some() && menu_item(ui, ico::OPEN, t("Adminer'de aç", "Open in Adminer"), None, up) { self.open_adminer(kind, &d.name); }
+            for tool in self.db_tools(kind) { if menu_item(ui, ico::OPEN, open_text(tool), None, up) { self.open_tool(kind, tool, &d.name); } }
             if menu_item(ui, ico::COPY, t("Adını kopyala", "Copy name"), None, true) { ui.ctx().copy_text(d.name.clone()); self.toast(t("Kopyalandı", "Copied")); }
             ui.separator();
             if menu_item(ui, ico::DB, t("Yedekle", "Back up"), None, on) { self.back_up(kind, vec![d.name.clone()]); }
@@ -512,7 +588,7 @@ impl Ui {
                 self.form.db_password.clear();
                 self.database.window = Some(Window::Password { show: false, missed: db::password_missed(&self.app) });
             }
-            if sql && self.app.active("heidisql").is_some() && menu_item(ui, ico::OPEN, t("HeidiSQL'i aç", "Open HeidiSQL"), None, up) { self.open_heidi(kind); }
+            for tool in self.db_tools(kind) { if menu_item(ui, ico::OPEN, open_text(tool), None, up) { self.open_tool(kind, tool, ""); } }
             ui.separator();
             let dirs = db::data_dirs(&self.app, kind);
             let conf = if kind == "postgresql" { dirs.iter().map(|d| d.join("postgresql.conf")).next_back() } else { self.app.active(kind).map(|p| self.app.paths.etc().join("mysql").join(format!("{}.ini", p.name))) };
@@ -532,8 +608,10 @@ impl Ui {
         kit::fact_text(ui, ico::NETWORK, "Host", &format!("127.0.0.1:{port}"));
         kit::fact_text(ui, ico::FOLDER, t("Veri klasörü", "Data folder"), &dirs.first().map_or("–".into(), |d| d.display().to_string()));
         ui.add_space(10.0);
-        dim(ui, t("MongoDB paketinde komut satırı istemcisi yok, bu yüzden veritabanları burada listelenemiyor. Bağlantı adresini MongoDB Compass gibi bir programda kullanabilirsiniz.",
-            "The MongoDB package has no command line client, so its databases cannot be listed here. Use the connection address in a program such as MongoDB Compass."));
+        dim(ui, t("MongoDB paketinde komut satırı istemcisi yok, bu yüzden veritabanları burada listelenemiyor. Bakmak için Paketler'deki MongoDB Compass ya da DbGate'i kullanın.",
+            "The MongoDB package has no command line client, so its databases cannot be listed here. Use MongoDB Compass or DbGate from Packages to look at them."));
+        ui.add_space(6.0);
+        ui.horizontal_wrapped(|ui| self.tool_button(ui, "mongodb", "", true, up));
     }
 
     // ---- Side panel -----------------------------------------------------------------------
@@ -546,7 +624,7 @@ impl Ui {
             ui.painter().rect_filled(b, 9.0, EMBER.gamma_multiply(0.18));
             if sel.is_some() { paint_icon(ui.painter(), b.center(), ico::DB, 24.0, kit::readable(ui, EMBER)); } else { logo(ui, b.center(), 26.0, kind); }
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                if let Some(d) = sel.as_ref().filter(|_| up && self.app.active("adminer").is_some()) && icon_button(ui, ico::OPEN, "", false, vec2(0.0, 0.0)).on_hover_text(t("Adminer'de aç", "Open in Adminer")).clicked() { self.open_adminer(kind, &d.name); }
+                if let (Some(d), Some(&tool)) = (sel.as_ref().filter(|_| up), self.db_tools(kind).first()) && icon_button(ui, ico::OPEN, "", false, vec2(0.0, 0.0)).on_hover_text(open_text(tool)).clicked() { self.open_tool(kind, tool, &d.name); }
                 ui.with_layout(Layout::top_down(Align::Min), |ui| {
                     ui.spacing_mut().item_spacing.y = 1.0;
                     ui.add(egui::Label::new(bold(&name).size(17.0)).truncate());

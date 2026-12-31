@@ -111,6 +111,7 @@ impl Ui {
                 })();
                 match r { Ok(name) => done.push((u, name)), Err(e) => errors.push(format!("{} {}: {e:#}", u.title(), u.to)) }
             }
+            for (u, _) in &done { if let Err(e) = a.installed(u.kind, log) { errors.push(format!("{e:#}")); } }
             let _ = tx.send(Msg::Updated(done));
             anyhow::ensure!(errors.is_empty(), "{}", errors.join("\n"));
             Ok(())

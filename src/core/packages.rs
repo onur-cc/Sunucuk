@@ -21,12 +21,23 @@ pub const KINDS: &[Kind] = &[
     Kind { id: "memcached", title: "Memcached", exe: &["memcached.exe"] },
     Kind { id: "mailpit", title: "Mailpit", exe: &["mailpit.exe"] },
     Kind { id: "meilisearch", title: "Meilisearch", exe: &["meilisearch.exe"] },
+    Kind { id: "seaweedfs", title: "SeaweedFS", exe: &["weed.exe"] },
     Kind { id: "nodejs", title: "Node.js", exe: &["node.exe"] },
+    Kind { id: "bun", title: "Bun", exe: &["bun.exe"] },
+    Kind { id: "deno", title: "Deno", exe: &["deno.exe"] },
     Kind { id: "python", title: "Python", exe: &["python.exe"] },
     Kind { id: "composer", title: "Composer", exe: &["composer.phar"] },
+    Kind { id: "wpcli", title: "WP-CLI", exe: &["wp-cli.phar"] },
+    Kind { id: "symfony", title: "Symfony CLI", exe: &["symfony.exe"] },
     Kind { id: "git", title: "Git", exe: &["cmd/git.exe"] },
+    Kind { id: "phpmyadmin", title: "phpMyAdmin", exe: &["config.sample.inc.php"] },
     Kind { id: "heidisql", title: "HeidiSQL", exe: &["heidisql.exe"] },
     Kind { id: "adminer", title: "Adminer", exe: &["adminer.php"] },
+    Kind { id: "dbgate", title: "DbGate", exe: &["DbGate.exe"] },
+    Kind { id: "dbeaver", title: "DBeaver", exe: &["dbeaver.exe"] },
+    Kind { id: "compass", title: "MongoDB Compass", exe: &["MongoDBCompass.exe"] },
+    Kind { id: "redisdesktop", title: "Another Redis Desktop Manager", exe: &["Another Redis Desktop Manager.exe"] },
+    Kind { id: "sqlitebrowser", title: "DB Browser for SQLite", exe: &["DB Browser for SQLite.exe"] },
     Kind { id: "cloudflared", title: "Cloudflared", exe: &["cloudflared.exe"] },
     Kind { id: "ngrok", title: "ngrok", exe: &["ngrok.exe"] },
 ];
@@ -106,6 +117,9 @@ pub fn dir_size(dir: &Path) -> u64 {
         Err(_) => 0,
     }).sum()
 }
+
+/// Programs with a window of their own, started from the Packages page.
+pub fn has_window(kind: &str) -> bool { matches!(kind, "heidisql" | "dbgate" | "dbeaver" | "compass" | "redisdesktop" | "sqlitebrowser") }
 
 /// The selected package of a kind, or the newest one.
 pub fn active<'a>(pkgs: &'a [Package], cfg: &Config, kind: &str) -> Option<&'a Package> {

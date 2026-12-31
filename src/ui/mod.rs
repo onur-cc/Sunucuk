@@ -373,11 +373,12 @@ impl Ui {
         self.save();
         let prog = Arc::new(Progress::default());
         self.download = Some((list.iter().map(|r| r.name.clone()).collect::<Vec<_>>().join(", "), prog.clone()));
-        self.job(None, Some(t("Kurulum tamam", "Installed")), move |a, log| {
+        self.job(None, Some(t("Kurulum tamam", "Installed")), move |mut a, log| {
             for r in &list {
                 log(format!("↓ {}", r.url));
                 download::install(&a.paths, r, &prog)?;
                 log(format!("✓ {}", r.name));
+                a.installed(r.kind, log)?;
             }
             Ok(())
         });

@@ -1,8 +1,21 @@
-# Sunucuk 1.0
+# Sunucuk 1.1
 
 31 Aralık 2026 · [English](https://github.com/onur-cc/Sunucuk/blob/main/CHANGELOG.md)
 
-Sunucuk'un herkese açık ilk sürümü. Windows'ta Laravel ve PHP geliştirmek için taşınabilir, ücretsiz bir ortam. Henüz az sayıda bilgisayarda denendi; önemli projelerinizin ayrı bir yedeği olsun.
+Windows'ta Laravel ve PHP geliştirmek için taşınabilir, ücretsiz bir ortam. Henüz az sayıda bilgisayarda denendi; önemli projelerinizin ayrı bir yedeği olsun.
+
+## 1.1'de yeni
+
+- **phpMyAdmin:** MySQL ve MariaDB için. Tarayıcıda parola sormadan açılır, yalnızca bu bilgisayardan girilir.
+- **Veritabanı programları:** DbGate, DBeaver, MongoDB Compass, Another Redis Desktop Manager ve DB Browser for SQLite. Veritabanı sayfası hangisini kullandığınızı hatırlar.
+- **SeaweedFS:** bilgisayarınızda S3. Laravel'de dosya yüklemeyi bulut hesabı açmadan denersiniz; ".env eşitle" adresi ve anahtarı yazar, gerçek bir hesabın anahtarına dokunmaz.
+- **WP-CLI ve Symfony CLI:** terminalde `wp` ve `symfony`. Bulunduğunuz projenin PHP sürümünü kullanırlar.
+- **Bun ve Deno:** Node.js'in yanında.
+- **PHP eklentileri:** Imagick, MongoDB, APCu, Memcached, PCOV ve SQL Server.
+
+Hiçbiri başlangıç paketinde yok, istediğinizi Paketler sayfasından kurarsınız.
+
+**Düzeltildi:** Web sunucusu çalışırken kurulan Adminer yeniden başlatana kadar açılmıyordu. Adminer artık yalnızca `localhost` adresinde yanıt verir.
 
 ## Neler var
 
@@ -37,11 +50,11 @@ Bunlara ek olarak: WordPress, Symfony, Drupal, Next.js ve başka hazır şablonl
 
 ## Kurmak
 
-1. `sunucuk-1.0.0-setup.exe`'yi çalıştırın ya da zip'i bir klasöre açıp `sunucuk.exe`'yi başlatın. Program imzalı olmadığı için SmartScreen uyarı gösterebilir.
+1. `sunucuk-1.1.0-setup.exe`'yi çalıştırın ya da zip'i bir klasöre açıp `sunucuk.exe`'yi başlatın. Program imzalı olmadığı için SmartScreen uyarı gösterebilir.
 2. "Başlangıç paketini kur"a basın.
 3. "Tümünü başlat"a basın.
 
-İsterseniz önce dosyayı doğrulayın. PowerShell'de `Get-FileHash sunucuk-1.0.0-win-x64.zip` yazıp sonucu yanındaki `.sha256` dosyasıyla karşılaştırın.
+İsterseniz önce dosyayı doğrulayın. PowerShell'de `Get-FileHash sunucuk-1.1.0-win-x64.zip` yazıp sonucu yanındaki `.sha256` dosyasıyla karşılaştırın.
 
 ## Laragon'dan geçmek
 
@@ -65,7 +78,7 @@ Terminalde `snc laragon` yalnızca listeler, `snc laragon C:\laragon --all` taş
 - `.7z` ve `.rar` arşivleri Windows'un kendi aracıyla açılır; eski Windows sürümlerinde açılmayabilir. O zaman klasöre kendiniz açıp klasörü seçin.
 - Yeni Sunucuk sürümü bildirimlerde çıkar, siz tıklamadan kurulmaz.
 - İzleyici `artisan serve` ve Octane ile açılan siteleri görmez.
-- Apache, Nginx, MySQL, PostgreSQL, Python, ngrok ve phpredis için yayıncı kontrol değeri alınmaz; indirme yalnızca HTTPS ile korunur.
+- Apache, Nginx, MySQL, PostgreSQL, Python, ngrok, DB Browser for SQLite ve Xdebug dışındaki PHP eklentileri için yayıncı kontrol değeri alınmaz; indirme yalnızca HTTPS ile korunur.
 - Yerel geliştirme içindir, canlı sunucuda kullanmayın.
 
 ## Kaldırmak

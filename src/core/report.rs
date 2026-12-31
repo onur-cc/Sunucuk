@@ -181,7 +181,7 @@ fn services_text(app: &App) -> String {
 fn ports(app: &App) -> String {
     let p = &app.config.ports;
     let ours: Vec<(u32, String)> = app.known().iter().filter_map(|i| app.pid(i).map(|n| (n, service(app, i)))).collect();
-    let mut list = vec![("HTTP", p.http), ("HTTPS", p.https), ("MySQL / MariaDB", p.mysql), ("PostgreSQL", p.postgresql), ("MongoDB", p.mongodb), ("Redis", p.redis), ("Memcached", p.memcached), ("SMTP", p.mail_smtp), ("Mailpit", p.mail_ui), ("Meilisearch", p.meilisearch)];
+    let mut list = vec![("HTTP", p.http), ("HTTPS", p.https), ("MySQL / MariaDB", p.mysql), ("PostgreSQL", p.postgresql), ("MongoDB", p.mongodb), ("Redis", p.redis), ("Memcached", p.memcached), ("SMTP", p.mail_smtp), ("Mailpit", p.mail_ui), ("Meilisearch", p.meilisearch), ("SeaweedFS", p.s3)];
     list.extend(app.packages.iter().filter(|k| k.kind == "php").map(|k| ("PHP", app.php_port(&k.name))));
     list.into_iter().map(|(name, port)| {
         let who = match win::port_owner(port) {

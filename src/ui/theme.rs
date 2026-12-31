@@ -188,7 +188,7 @@ pub fn picture(ctx: &egui::Context, name: &str, (w, h, px): crate::brand::Pictur
 include!(concat!(env!("OUT_DIR"), "/logos.rs"));
 
 /// Marks too dark for a dark card; drawn in the text colour there and in their own colours on a light one.
-const DARK_MARKS: &[&str] = &["adminer", "mariadb", "mysql", "ngrok"];
+const DARK_MARKS: &[&str] = &["adminer", "mariadb", "mysql", "ngrok", "symfony", "deno"];
 
 /// The service's own logo, or a letter badge where there is none.
 pub fn badge(ui: &mut egui::Ui, id: &str) {
@@ -198,7 +198,7 @@ pub fn badge(ui: &mut egui::Ui, id: &str) {
 
 /// The same at an exact place, `size` points high.
 pub fn logo(ui: &egui::Ui, center: egui::Pos2, size: f32, id: &str) {
-    let kind = match id.split(':').next().unwrap_or("") { "lara" => "laravel", k => k };
+    let kind = match id.split(':').next().unwrap_or("") { "lara" => "laravel", "wpcli" => "wordpress", "compass" => "mongodb", k => k };
     let r = egui::Rect::from_center_size(center, egui::vec2(size * 1.15, size));
     if let Some((_, px)) = LOGOS.iter().find(|l| l.0 == kind) {
         let mono = ui.visuals().dark_mode && DARK_MARKS.contains(&kind);
@@ -230,7 +230,8 @@ pub fn tag(kind: &str) -> (&'static str, Color32) {
         "nginx" => ("N", rgb(60, 180, 90)), "apache" => ("A", rgb(214, 70, 90)), "php" => ("php", rgb(130, 136, 210)), "mysql" => ("My", rgb(70, 160, 200)),
         "mariadb" => ("Ma", rgb(170, 120, 90)), "postgresql" => ("Pg", rgb(80, 130, 200)), "mongodb" => ("Mo", rgb(80, 170, 90)), "redis" => ("R", rgb(224, 80, 66)),
         "memcached" => ("Mc", rgb(60, 160, 150)), "mailpit" => ("@", rgb(226, 178, 60)), "meilisearch" => ("Ms", rgb(230, 90, 150)), "lara" | "laravel" => ("L", rgb(240, 100, 70)),
-        "proc" | "cron" => ("P", rgb(150, 150, 160)), "heidisql" => ("H", rgb(110, 180, 80)), _ => ("•", rgb(150, 150, 160)),
+        "proc" | "cron" => ("P", rgb(150, 150, 160)), "heidisql" => ("H", rgb(110, 180, 80)),
+        "seaweedfs" => ("S3", rgb(70, 170, 130)), "dbgate" => ("Db", rgb(70, 140, 220)), "redisdesktop" => ("RD", rgb(224, 80, 66)), _ => ("•", rgb(150, 150, 160)),
     }
 }
 
