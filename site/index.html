@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sunucuk: Windows'ta Laravel ve PHP için yerel geliştirme ortamı</title>
 <meta name="description" content="Projeyi www klasörüne koyun, blog.test adresinde açılsın. Web sunucusu, PHP sürümleri, veritabanı, e‑posta yakalama ve kuyruk işçileri tek pencerede. Ücretsiz, taşınabilir, Windows için.">
+<link rel="canonical" href="https://onur-cc.github.io/Sunucuk/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://onur-cc.github.io/Sunucuk/">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Sunucuk: Windows'ta Laravel ve PHP için yerel geliştirme ortamı">
+<meta property="og:description" content="Projeyi www klasörüne koyun, blog.test adresinde açılsın. Web sunucusu, PHP sürümleri, veritabanı, e‑posta yakalama ve kuyruk işçileri tek pencerede. Ücretsiz, taşınabilir, Windows için.">
+<meta property="og:image" content="https://onur-cc.github.io/Sunucuk/img/paylasim-tr.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0d0c0d" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f9f6f3" media="(prefers-color-scheme: light)">
 <link rel="icon" href="img/simge-48.png" type="image/png">
@@ -200,6 +210,7 @@
       <li><strong>Horizon ve Pail çalışmaz.</strong> İkisi de Windows'ta bulunmayan <code>pcntl</code> eklentisini ister.</li>
       <li><strong>Klasör yolu sade olmalı.</strong> <code>D:\Sunucuk</code> gibi yazılabilir bir yer seçin. <code>Program Files</code> olmaz. Yolda boşluk ve Türkçe harf çalışır ama sade bir yol başka araçlarla sorun çıkarmaz.</li>
       <li><strong>Yeni adresler yönetici izni ister.</strong> <code>.test</code> adresleri Windows'un hosts dosyasına yazılır, liste değişince Windows sorar. İzin vermek istemezseniz adres kalıbını <code>{name}.localhost</code> yapın.</li>
+      <li><strong>Yeni bir program.</strong> Tek bir Windows 11 bilgisayarda geliştirildi ve denendi; Windows 10'da ve yeni kurulmuş bir Windows'ta henüz denenmedi. Önemli projelerinizin ayrı bir yedeği olsun.</li>
       <li><strong>Program imzalı değil.</strong> İlk açılışta Windows SmartScreen uyarı gösterebilir. İndirdiğiniz dosyayı yanındaki SHA-256 değeriyle karşılaştırabilirsiniz.</li>
       <li><strong>PHP, Apache ve MySQL, Visual C++ çalışma zamanı ister.</strong> Çoğu bilgisayarda vardır. Eksik ya da eskiyse Sunucuk bunu söyler ve Microsoft'un sayfasını açar.</li>
       <li><strong>Canlı sunucu değildir.</strong> Yerel geliştirme için ayarlanmıştır.</li>

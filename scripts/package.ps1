@@ -7,7 +7,7 @@ $version = [regex]::Match((Get-Content "$root\Cargo.toml" -Raw), '(?m)^version =
 $cfg = Import-PowerShellDataFile $Config
 $target = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { "$root\target" }
 $texts = 'README.md', 'LICENSE', 'UCUNCU-TARAF-LISANSLARI.md'
-foreach ($f in $texts) { if (-not (Test-Path -LiteralPath "$root\$f" -PathType Leaf)) { throw "$f is missing in $root. It has to be delivered with the program; nothing was built." } }
+foreach ($f in $texts + 'docs\KULLANIM.md') { if (-not (Test-Path -LiteralPath "$root\$f" -PathType Leaf)) { throw "$f is missing in $root. It has to be delivered with the program; nothing was built." } }
 
 # Compiled code keeps the paths of its sources for error messages. They would show the name of whoever built it.
 $cargo = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { "$env:USERPROFILE\.cargo" }
@@ -61,6 +61,8 @@ try {
     New-Item -ItemType Directory $stage, $Out -Force | Out-Null
     $files = foreach ($f in "$target\release\sunucuk.exe", "$target\release\snc.exe") { Assert-NoRuntime $f; Assert-NoHome $f; Copy-Item $f $stage -Force; $f = "$stage\$(Split-Path $f -Leaf)"; Set-Signature $f; $f }
     $files += foreach ($f in $texts) { Copy-Item "$root\$f" $stage -Force; "$stage\$f" }
+    # The README on GitHub is a page with pictures; the one next to the program is the plain guide.
+    Copy-Item "$root\docs\KULLANIM.md" "$stage\README.md" -Force
     $env:SUNUCUK_PAYLOAD = $stage
     Invoke-Build '-p', 'sunucuk-setup'
     $setup = "$Out\sunucuk-$version-setup.exe"

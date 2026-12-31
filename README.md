@@ -1,77 +1,167 @@
-# Sunucuk
+<p align="center">
+  <a href="https://onur-cc.github.io/Sunucuk/"><img src="docs/img/kapak-tr.webp" width="100%" alt="Sunucuk: Klasörü www'ye koyun, blog.test'te açılsın. Genel bakış penceresinde beş proje ve sekiz servis çalışıyor, yanında tepsi simgesinden açılan hızlı panel var."></a>
+</p>
 
-Windows için taşınabilir, ücretsiz yerel geliştirme ortamı. Laravel ve PHP odaklı, Rust ile yazıldı. Tek klasör, kurulum dosyasıyla ya da zip olarak: [indir](https://github.com/onur-cc/Sunucuk/releases/latest).
+<p align="center">
+  <a href="https://github.com/onur-cc/Sunucuk/releases/latest"><img src="docs/img/indir-tr.svg" height="54" alt="Windows için indir"></a>
+</p>
 
-*A free, portable local development environment for Windows, focused on Laravel and PHP, written in Rust. The interface is available in Turkish and English. [Download](https://github.com/onur-cc/Sunucuk/releases/latest) · [What is in it](CHANGELOG.md)*
+<p align="center">
+  <a href="https://github.com/onur-cc/Sunucuk/releases/latest"><img src="https://img.shields.io/github/v/release/onur-cc/Sunucuk?style=flat-square&label=s%C3%BCr%C3%BCm&labelColor=181618&color=f0943c" alt="Son sürüm"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-f0943c?style=flat-square&labelColor=181618" alt="Windows 10 ve 11">
+  <img src="https://img.shields.io/badge/Rust%20ile-yaz%C4%B1ld%C4%B1-f0943c?style=flat-square&labelColor=181618&logo=rust&logoColor=white" alt="Rust ile yazıldı">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/lisans-MIT-f0943c?style=flat-square&labelColor=181618" alt="MIT lisanslı"></a>
+</p>
 
-## Başlarken
+<p align="center">
+  <b>Türkçe</b> · <a href="README.en.md">English</a> · <a href="https://onur-cc.github.io/Sunucuk/">Tanıtım sayfası</a> · <a href="docs/KULLANIM.md">Kullanım rehberi</a> · <a href="SURUM-NOTLARI.md">Sürüm notları</a>
+</p>
 
-1. Kurulum dosyasını çalıştırın ya da zip'i `D:\Sunucuk` gibi yazılabilir bir klasöre açın (`Program Files` olmasın; boşluk ve Türkçe harf çalışır ama sade bir yol daha güvenlidir) ve `sunucuk.exe`'yi çalıştırın.
-2. **Başlangıç paketini kur**'a basın ya da var olan bir `bin` klasörünü bağlayın (ör. `C:\laragon\bin`; oraya hiçbir şey yazılmaz).
-3. **Tümünü başlat**'a basın. `www` içine koyduğunuz her klasör `klasor-adi.test` adresinde açılır.
+Sunucuk, Windows'ta Laravel ve PHP geliştirmek için ücretsiz bir ortam. Web sunucusu, PHP sürümleri, veritabanı, e-posta yakalama ve kuyruk işçileri tek pencerede durur. Hepsi tek klasördedir.
 
-`.test` adresleri hosts dosyasına yazıldığı için site listesi değiştiğinde Windows yönetici izni ister. İzin vermek istemiyorsanız Ayarlar'da adres kalıbını `{name}.localhost` yapın.
+## Tek tıkla dokuz servis
 
-## Laravel
+<img src="docs/img/acilis-tr.webp" width="100%" alt="Tümünü başlat'a basılıyor; Nginx, üç PHP sürümü, MySQL, PostgreSQL, MongoDB, Mailpit ve Laravel kuyruğu sırayla yeşile dönüyor.">
 
-- **Yeni proje:** Laravel, React, Vue veya Livewire başlangıç kiti. `.env`, veritabanı, migration ve storage bağlantısı hazır gelir.
-- **Proje sağlığı:** PHP sürümü, eklentiler, Composer, `APP_KEY`, `.env`, veritabanı, migration, storage, önbellek ve ön yüz kontrol edilir; sorunlar tek tıkla düzelir. `.env` değişmeden önce farklar gösterilir ve eskisi `backup/env` içine alınır. Uzak sunucu gösteren veritabanı, Redis ve e-posta ayarlarına dokunulmaz.
-- **Arka plan işçileri:** kuyruk, zamanlayıcı, Vite ve Reverb. İstenirse servislerle birlikte açılır. HTTPS açıkken Vite da aynı sertifikayı kullanır.
-- **Artisan:** sık komutlar, serbest komut alanı, Tinker, Pint ve testler. Veri silen komutlar önce sorar.
-- **Diğer:** okunaklı `laravel.log`, Xdebug ve phpredis kurulumu, Meilisearch, Mailpit, PhpStorm / VS Code / Cursor ile açma.
+Kayıt gerçek hızındadır. Nginx, üç ayrı PHP, MySQL, PostgreSQL, MongoDB, Mailpit ve bir Laravel kuyruğu birlikte açılıyor. Hangisini istemiyorsanız kapatırsınız.
 
-Horizon ve Pail Windows'ta bulunmayan `pcntl` eklentisini istediği için desteklenmez.
+## Laravel için yapıldı
 
-Terminalde `php`, `composer` ve `snc artisan` bulunduğunuz projenin PHP sürümüyle çalışır. `snc check` ve `snc fix` aynı kontrolü komut satırından yapar.
+<img src="docs/img/laravel-tr.webp" width="100%" alt="Laravel sayfası: projeler, artisan komutları, serbest komut alanı ve projenin sürücü ayarları.">
 
-## Özellikler
+`migrate`, `seed`, `tinker` ve diğer komutlar tek tık, kendi artisan komutunuz için de alan var. Veri silen komutlar önce sorar. Kuyruk, zamanlayıcı, Vite ve Reverb arka planda projenin kendi PHP sürümüyle çalışır, ayrı terminal açmazsınız.
+
+### Proje neden açılmıyor, siz aramadan söyler
+
+<img src="docs/img/saglik-tr.webp" width="100%" alt="Proje Sağlığı: Composer paketleri kurulu değil, APP_KEY boş, .env dosyasında DB_PORT farklı. Yanlarında Kur, Farkları gör ve Hepsini düzelt düğmeleri var.">
+
+Depodan yeni çekilen projede genelde aynı şeyler eksiktir: Composer paketleri, `APP_KEY`, `.env`, veritabanı, migration, storage bağlantısı. Sunucuk hepsine bakar, çoğunu tek tıkla düzeltir. `.env` değişecekse önce farkı görürsünüz, eskisi saklanır.
+
+## Aynı sorguyu 12 kez attığınızı görün
+
+<img src="docs/img/izleyici-tr.webp" width="100%" alt="İzleyici: solda istekler süre ve sorgu sayısıyla, sağda bir istekte 12 kez tekrarlanan sorgu ve onu çalıştıran routes/web.php satırı.">
+
+İzleyici, Laravel sitenizin isteklerini, SQL sorgularını, `dump()` çıktılarını, işlerini, e-postalarını ve hatalarını canlı listeler. Yavaş ve tekrarlanan (N+1) sorgular işaretlenir, yanındaki satıra tıklayınca dosya editörünüzde orada açılır.
+
+**Projeye paket ya da dosya eklenmez.** Parolalar gizlenir, veriler yalnızca bellekte durur, kapatınca silinir.
+
+## Eski proje PHP 8.4'te, yenisi 8.6'da, ikisi de açık
+
+<img src="docs/img/siteler-tr.webp" width="100%" alt="Siteler sayfası: Laravel, WordPress, React ve sade PHP siteleri; PHP sürümü ve HTTPS her satırda ayrı seçiliyor.">
+
+Her site kendi PHP sürümüyle çalışır, hepsi aynı anda. Terminaldeki `php`, `composer` ve `snc artisan` da içinde bulunduğunuz projenin sürümünü kullanır. HTTPS site site açılır, Laravel'de `APP_URL` birlikte değişir.
+
+<sub>Örnek kurulum 8080 ve 8443 portlarını kullanıyor. Normalde portlar 80 ve 443'tür, adreste port yazmaz.</sub>
+
+## Projenin neye ihtiyacı olduğu projenin içinde yazsın
+
+<img src="docs/img/proje-tr.webp" width="100%" alt="Proje dosyası penceresi: snc.toml içinde PHP 8.4, eklentiler, MySQL 8.4, Redis ve Mailpit; altında bu bilgisayarda yapılacaklar ve Hazırla ve başlat düğmesi.">
+
+`snc.toml` PHP sürümünü, eklentileri, servisleri ve işçileri tutar, parola içermez. Depoya ekleyin; projeyi alan kişi tek komut yazar:
+
+```powershell
+snc up
+```
+
+Sunucuk eksikleri gösterir, sorar, kurar ve projeyi açar.
+
+## GitHub'a gönderirken .env geride kalır
+
+<img src="docs/img/git-tr.webp" width="100%" alt="Git ve GitHub penceresi: gidecek dosyalar, kayıt mesajı, GitHub'da yeni gizli depo ve GitHub'a gönder düğmesi.">
+
+Üç adımda depo açılır, proje gider. Depo siz değiştirmezseniz gizlidir. `.env`, anahtarlar, veritabanı dökümleri ve `vendor` gönderilmeden önce yakalanır, eski kayıtlarda kalmış olanlar da aranır. Sunucuk parolanızı ya da jetonunuzu saklamaz, `--force` kullanmaz.
+
+## Yedekler bilgisayardan şifreli çıkar
+
+<img src="docs/img/yedek-tr.webp" width="100%" alt="Yedekleme sayfası: beş proje ve bir veritabanı yedeklenmiş, her gün 13.00'te yeniden yedeklenecek.">
+
+Projeler ve veritabanları elle, her gün ya da her hafta yedeklenir. Yer olarak Google Drive, OneDrive ya da Dropbox klasörünüzü, harici diski, ağ klasörünü ya da S3 uyumlu bir depoyu seçersiniz. Geri yükleme hep yeni bir adla kurar, var olanın üstüne yazmaz.
+
+## Hata satırına tıklayın, editörde açılsın
+
+<img src="docs/img/kayit-tr.webp" width="100%" alt="Kayıtlar sayfası: Laravel kayıtları seviyesiyle listeleniyor, sağda son hatanın dosya ve satır numaraları var.">
+
+Web sunucusu, PHP, veritabanı ve Laravel kayıtları tek listede akar. Hata yığınındaki satır PhpStorm, VS Code ya da Cursor'da açılır. Adım adım ayıklamak isterseniz Xdebug'ı kurar, `php.ini` ve `launch.json` ayarlarını yazar.
+
+## Pencereyi açmadan
+
+<table>
+  <tr>
+    <td width="42%" valign="top"><img src="docs/img/panel-tr.webp" width="100%" alt="Tepsi simgesinden açılan hızlı panel: sekiz kısayol ve servislerin anahtarları."></td>
+    <td valign="top"><img src="docs/img/palet-tr.webp" width="100%" alt="Komut paleti: siteler ve komutlar tek arama kutusunda."><br><br>
+      <b>Tepsi simgesine tıklayın</b>, hızlı panel açılsın.<br><br>
+      <b><code>Ctrl+Alt+Space</code></b> her yerden komut paletini açar: proje aç, PHP değiştir, servis başlat ya da <code>port 3306</code> yazıp portu kimin tuttuğunu gör.<br><br>
+      <b>Sağ tık menüsü</b> sizindir, içine ne gireceğini Ayarlar'dan seçersiniz.</td>
+  </tr>
+</table>
+
+## Diğer sayfalar
+
+<table>
+  <tr>
+    <td width="50%"><a href="docs/img/paketler-tr.webp"><img src="docs/img/paketler-tr.webp" alt="Paketler sayfası"></a><br><b>Paketler.</b> Kurulu sürümler, güncellemeler, sabitleme</td>
+    <td width="50%"><a href="docs/img/php-tr.webp"><img src="docs/img/php-tr.webp" alt="PHP sayfası"></a><br><b>PHP.</b> Sürümler, eklentiler, <code>php.ini</code></td>
+  </tr>
+  <tr>
+    <td><a href="docs/img/veritabani-tr.webp"><img src="docs/img/veritabani-tr.webp" alt="Veritabanı sayfası"></a><br><b>Veritabanı.</b> Oluşturma, yedek, geri yükleme, içe aktarma</td>
+    <td><a href="docs/img/servisler-tr.webp"><img src="docs/img/servisler-tr.webp" alt="Servisler sayfası"></a><br><b>Servisler.</b> Port, işlemci ve bellek kullanımı</td>
+  </tr>
+</table>
+
+## Kutudan ne çıkıyor
 
 | | |
 |---|---|
-| Web | Apache, Nginx, otomatik sanal sunucular, HTTPS (yerel sertifika otoritesi), uygulamaya yönlendirme (Node, Python…) |
-| PHP | Yan yana birden çok sürüm, site başına sürüm, eklenti ve php.ini yönetimi |
-| Veritabanı | MySQL, MariaDB, PostgreSQL, MongoDB, Redis, Memcached, Meilisearch; oluşturma, yedekleme, geri yükleme, içe aktarma, parola. Var olan bir veritabanının üzerine yazmadan önce sorar ve yedeğini alır |
-| Araçlar | Node.js, Python, Composer, Git, HeidiSQL, Adminer, Mailpit (e-posta yakalama) |
-| Hızlı proje | Laravel ve başlangıç kitleri, WordPress, Symfony, CodeIgniter, CakePHP, Drupal, Slim, Vite, Next.js, Git; `etc/quickapps.toml` ile genişler |
-| Sürüm seçimi | Yeni proje en güncel sürümle açılır; Laravel, WordPress, Symfony, Drupal, Vite, Next.js gibi şablonlarda eski sürüm de seçilebilir. Sürüme uygun PHP kendiliğinden ayarlanır, kurulu değilse indirilir. `snc versions Laravel`, `snc new Laravel blog --version=12`. Composer, güvenlik açığı bilinen eski sürümleri (ör. Laravel 11 ve öncesi) kurmaz; pencerede izin verilirse ya da `--insecure` yazılırsa kurulur |
-| Yedekten proje | Eski projenin klasörü ya da `.zip`, `.tar.gz`, `.7z`, `.rar` arşivi: tür, sürüm, gereken PHP ve `.sql` / `.sql.gz` dökümü tanınır. Döküm her zaman yeni bir veritabanına girer, `.env` ya da `wp-config.php` yerele uyarlanır; canlı veritabanı ve e-posta sunucusu bağlantısı kesilir. Yedeğe dokunulmaz. `snc restore yedek.zip` yalnızca bakar, `snc restore yedek.zip blog` projeyi oluşturur |
-| Proje dosyası | Projenin içindeki `snc.toml` PHP sürümünü, eklentileri, servisleri, HTTPS'i ve Laravel yardımcılarını tutar; parola içermez. `snc init` yazar, `snc up` okur: eksikleri gösterir, sorup kurar, projeyi başlatır. Siteler sayfasında "Proje dosyası" |
-| Hata ayıklama | "Adım adım hata ayıkla" Xdebug'ı projenin PHP'sine kurar, php.ini'yi ve VS Code'un `launch.json` dosyasını ayarlar (var olan ayarlar kalır). PhpStorm ayar istemez. Yalnızca siz isteyince devreye girer. `snc xdebug on blog` kurar, `snc xdebug blog` yalnızca durumu gösterir |
-| Laravel izleyici | İzleyici sayfası seçtiğiniz Laravel sitesinin isteklerini, artisan komutlarını ve kuyruk işlerini canlı gösterir: SQL sorguları, yavaş ve tekrarlanan (N+1) sorgular, `dump()`, hatalar, kayıtlar, e-postalar. Tıklayınca kodun o satırı açılır. Projeye dosya eklenmez, parolalar gizlenir, veriler yalnız bellekte durur ve kapatınca silinir. Terminalde `snc watch blog` |
-| Laragon'dan geçiş | "Laragon'dan taşı": projeleri, MySQL/MariaDB veritabanlarını ve daha yüksek olan PHP sınırlarını kopyalar. Laragon yalnızca okunur, hiçbir dosyası değişmez; veritabanları geçici bir kopya üzerinden alınır. Önce Laragon'da MySQL durdurulur. Laravel ve WordPress ayarları uyarlanır. `snc laragon` listeler, `snc laragon C:\laragon --all` taşır |
-| Git ve GitHub | Siteler sayfasında "GitHub'a gönder, Git": üç adımda depo açar ve projeyi gönderir. Depo varsayılan olarak gizlidir. `.env`, anahtarlar, veritabanı dökümleri ve `vendor` gönderilmeden önce yakalanır, geçmiş kayıtlar da aranır. Sonrasında kaydet, gönder, al, dal değiştir. Oturumu Git'in kendi penceresi açar, Sunucuk parola ya da jeton saklamaz; `--force` kullanmaz. `snc git blog`, `snc publish blog` |
-| Bulut yedekleme | Projeler ve veritabanları bilgisayardan çıkmadan şifrelenir (XChaCha20-Poly1305, Argon2id) ve seçtiğiniz yere gider: Google Drive, OneDrive ya da Dropbox klasörü, harici disk, ağ klasörü veya S3 uyumlu depo (Amazon S3, Cloudflare R2, Backblaze B2, Wasabi, MinIO). Elle, her gün ya da her hafta; değişmeyen proje yeniden gönderilmez, eskiler sayıya göre silinir. Geri yükleme her zaman yeni bir adla kurar, var olanın üstüne yazmaz. Yedekleme sayfasından ya da `snc backup` ile |
-| Paylaşım | Cloudflared veya ngrok ile geçici genel adres |
-| Otomasyon | `etc/Procfile` (ek süreçler), `etc/crontab` (Sunucuk açıkken çalışır), `snc` komut satırı |
-| Windows | Tepsi menüsü, Windows ile başlama, PATH'e tek klasörle ekleme, terminal |
-| HTTPS | Her sitenin kendi anahtarı vardır; Siteler sayfasından ya da `snc https blog on` ile açılır. Laravel projesinde `APP_URL` de güncellenir. Ayarlar'daki seçenek, kendi seçimi olmayan siteler içindir |
-| Çoklu PHP | Her site kendi PHP sürümüyle, hepsi aynı anda çalışır; terminal, Composer ve artisan da projenin sürümünü kullanır. Siteler sayfasından ya da `snc use php 8.4 blog` ile seçilir. Her sürümün portu kalıcıdır |
-| Laravel ve PHP uyumu | Projedeki Laravel sürümünün desteklemediği kadar yeni bir PHP seçiliyse (ör. Laravel 12 + PHP 8.6) uyarı çıkar, tek tıkla kurulu uygun sürüme geçer. Yeni Laravel projeleri uygun PHP ile açılır |
-| Güncellemeler | Açılışta ve 12 saatte bir kurulu paketlerin kendi kaynaklarına sorulur. Aynı serideki güncelleme (8.3.33 → 8.3.38) `php.ini`, eklentiler ve site seçimleriyle birlikte taşınır. Yeni üst sürüm (PHP 8.7 gibi) yalnızca haber verilir ve eskisinin yanına kurulur. `snc updates` ile de bakılır, Ayarlar'dan kapatılır |
-| Sorun bildirme | Bir şey çalışmadığında sürümleri, portları, ayarları ve kayıtların son satırlarını tek metin dosyasında toplar. Parolalar, anahtarlar, `.env` değerleri, e-postalar, kullanıcı ve bilgisayar adı çıkarılır; site adları ve SQL değerleri isterseniz kalır. Kaydetmeden önce her satırını gösterir, hiçbir yere göndermez. Ayarlar'dan, hata penceresinden ya da `snc report` ile |
-| Sunucuk'un güncellenmesi | Yeni sürüm bildirimlerde çıkar, siz tıklamadan kurulmaz. Paketin imzası ve SHA-256 değeri denetlenir; yeni sürüm açılmazsa eskisi geri gelir. `snc self-update` yalnızca bakar, `--yes` ile kurar |
-| Kurma ve kaldırma | Setup yalnızca sizin hesabınıza kurar. Üzerine kurunca projeler, veritabanları ve ayarlar kalır; kaldırırken de siz işaretlemedikçe silinmez. Sessiz kurulum: `/S /D=C:\Sunucuk` |
-| Kayıtlar | Web sunucusu, PHP, veritabanı ve Laravel kayıtları tek listede; servise, seviyeye ve zamana göre süzülür, olay sabitlenir. Hata yığınındaki satır editörde açılır |
-| Kaynak kullanımı | Her servisin CPU ve bellek kullanımı Servisler ve PHP sayfalarında |
-| Hızlı erişim | Tepsi simgesine sol tık: hızlı panel. Sağ tık: menü. Çift tık: pencere. Görev çubuğu düğmesine sağ tık: projeler ve komutlar (Jump List). `Ctrl+Alt+Space`: her yerden komut paleti (proje aç, PHP değiştir, servis başlat, `port 3306` yaz). Üç menü ve kısayol Ayarlar → Görev Çubuğu ve Kısayollar bölümlerinden değiştirilir |
-| Canlı simge | Gri: kapalı, sarı: işlem sürüyor, yeşil: çalışıyor, kırmızı: bir servis kendiliğinden durdu ya da son işlem başarısız |
-| Dışarıdan komut | `sunucuk.exe --do <komut>`, örneğin `--do start`, `--do site:blog`, `--do svc:redis`. Açık olan kopyaya iletilir |
+| **Web** | Apache ya da Nginx, otomatik sanal sunucular, HTTPS, Node ve Python uygulamalarına yönlendirme |
+| **PHP** | Yan yana birden çok sürüm, eklentiler, Xdebug, phpredis |
+| **Veritabanı** | MySQL, MariaDB, PostgreSQL, MongoDB, Redis, Memcached, Meilisearch |
+| **Araçlar** | Composer, Node.js, Python, Git, Adminer, HeidiSQL, Mailpit |
+| **Yeni proje** | Laravel ile React, Vue ve Livewire kitleri, WordPress, Symfony, CodeIgniter, CakePHP, Drupal, Slim, Vite, Next.js |
+| **Yedekten proje** | Eski klasörden ya da `.zip`, `.tar.gz`, `.7z`, `.rar` arşivinden, `.sql` dökümüyle birlikte |
+| **Paylaşım** | Cloudflared ya da ngrok ile geçici genel adres |
+| **Arayüz** | Türkçe ve İngilizce, koyu ve açık tema |
 
-## Klasörler
+İndirdiğiniz dosyada yalnızca Sunucuk vardır, bunlar siz isteyince kendi sitelerinden iner. Her birinin ayrıntısı [kullanım rehberinde](docs/KULLANIM.md).
 
-`www` projeler · `bin` paketler · `data` veritabanları · `etc` ayarlar · `logs` kayıtlar · `backup` yedekler
+## Başlamak
 
-`etc/apache2/sites` ve `etc/nginx/sites` içindeki `auto.*.conf` dosyaları her yenilemede yeniden yazılır. Birini elle düzenlemek için adındaki `auto.` kısmını silin; Sunucuk o dosyaya bir daha dokunmaz.
+1. [Son sürümü indirin](https://github.com/onur-cc/Sunucuk/releases/latest). Kurulum dosyasını çalıştırın ya da zip'i `D:\Sunucuk` gibi bir klasöre açıp `sunucuk.exe`'yi başlatın.
+2. **Başlangıç paketini kur**'a basın: Apache, PHP, MySQL, Mailpit, Composer ve Adminer iner.
+3. **Tümünü başlat**'a basın ve projenizi `www` içine koyun. `www\blog` artık `http://blog.test`.
 
-## Güvenlik
+### Laragon'dan geliyorsanız
 
-- Servisler yalnızca `127.0.0.1` / `::1` üzerinde dinler. Ağ erişimi Ayarlar'dan ayrıca açılır.
-- Paketler projelerin kendi sitelerinden HTTPS ile iner. Yayıncı SHA-256 veriyorsa doğrulanır; Apache, Nginx, MySQL, PostgreSQL, Python, ngrok ve phpredis için Sunucuk yalnızca HTTPS'e güvenir.
-- Bulut yedeklerinin şifresi ve hizmet anahtarları `etc/backup.secret` içinde, Windows hesabınıza kilitli durur. **Yedek şifresi kaybolursa yedekler açılamaz; Sunucuk da açamaz.** Şifreyi bu bilgisayarın dışında bir yerde saklayın.
-- Yerel sertifika otoritesinin anahtarı (`etc/ssl/sunucuk-ca.key`) bu bilgisayara özeldir. Paylaşmayın.
-- Yerel geliştirme içindir, canlı sunucuda kullanmayın.
+"Laragon'dan taşı" projelerinizi, MySQL ve MariaDB veritabanlarınızı ve PHP sınırlarınızı kopyalar. Laragon klasörü yalnızca okunur, içinde hiçbir şey değişmez; denemek için ondan vazgeçmeniz gerekmez.
 
-## Derleme
+### Terminali seviyorsanız
+
+```powershell
+snc new Laravel blog          # yeni proje, veritabanı ve .env ile
+snc use php 8.4 blog          # bu site PHP 8.4 kullansın
+snc https blog on             # HTTPS aç
+snc check blog                # neyi eksik?
+snc watch blog                # istekleri ve sorguları canlı izle
+snc publish blog              # GitHub'a gizli depo olarak gönder
+```
+
+Pencerede yapılan işlerin çoğu `snc` ile de yapılır, listesi için `snc help`.
+
+## Önceden bilmeniz gerekenler
+
+- **Program imzalı değil.** İlk açılışta Windows SmartScreen uyarı gösterebilir. Dosyayı yanındaki SHA-256 değeriyle karşılaştırabilirsiniz.
+- **Yeni bir program.** Tek bir Windows 11 bilgisayarda geliştirildi ve denendi. Windows 10'da ve yeni kurulmuş bir Windows'ta henüz denenmedi. Önemli projelerinizin ayrı bir yedeği olsun.
+- **Horizon ve Pail çalışmaz.** İkisi de Windows'ta bulunmayan `pcntl` eklentisini ister.
+- **`.test` adresleri yönetici izni ister,** çünkü hosts dosyasına yazılır. İstemezseniz adres kalıbını `{name}.localhost` yapın.
+- **Yedek şifresini kaybederseniz** yedekler açılamaz, Sunucuk da açamaz.
+- **Canlı sunucu değildir.** Servisler yalnızca kendi bilgisayarınızda dinler, ağa açmak ayrı bir ayardır.
+
+Sunucuk kullanım verisi toplamaz. İnternete paket indirmek, sürümlere bakmak ve sizin istediğiniz işler için bağlanır.
+
+## Bir şey ters giderse
+
+[Sorun bildirin](https://github.com/onur-cc/Sunucuk/issues/new). `snc report rapor.txt` sürümleri, portları ve son kayıtları tek dosyada toplar; parolaları, anahtarları ve adınızı çıkarır, hiçbir yere kendisi göndermez. Dosyayı eklemeden önce bir göz atın.
+
+## Kaynaktan derlemek
 
 Rust (MSVC) ve Visual Studio C++ araçları gerekir.
 
@@ -80,8 +170,8 @@ cargo test
 powershell -File scripts/package.ps1
 ```
 
-Setup ve zip `dist/` içine yazılır. Yeni sürüm yayınlamak için: [YAYIN-ADIMLARI.md](YAYIN-ADIMLARI.md).
+Kurulum dosyası ve zip `dist/` içine yazılır. Yeni sürüm yayınlamak için: [YAYIN-ADIMLARI.md](YAYIN-ADIMLARI.md).
 
 ## Lisans
 
-Sunucuk MIT lisanslıdır. Laravel, Laravel Holdings Inc. markasıdır; Sunucuk onunla bağlantılı değildir. Uygulamadaki servis logoları sahiplerine aittir ve yalnızca servisi göstermek için kullanılır (kaynaklar: Devicon © konpa, MIT; Simple Icons ve gilbarbara/logos, CC0; Mailpit © Ralph Slooten, MIT). İndirilen paketler (PHP, Apache, MySQL…) kendi lisanslarına tabidir ve Sunucuk ile birlikte dağıtılmaz. Sunucuk bağımsız bir projedir; Laragon ile bağlantısı yoktur.
+[MIT](LICENSE). Laravel, Laravel Holdings Inc. markasıdır; Sunucuk'un onunla ve Laragon ile bağlantısı yoktur. Servis logoları sahiplerine aittir, yalnızca servisi göstermek için kullanılır (kaynaklar: Devicon © konpa, MIT; Simple Icons ve gilbarbara/logos, CC0; Mailpit © Ralph Slooten, MIT). İndirilen paketler kendi lisanslarına tabidir ve Sunucuk ile dağıtılmaz. [Üçüncü taraf lisansları](UCUNCU-TARAF-LISANSLARI.md).
